@@ -31,6 +31,10 @@ from pathlib import Path
 SEED = 3208                 # change this and every random decision changes with it
 DAYS = 180                  # postings are spread over today-179 .. today
 PERIOD = 30                 # analytics compare the last 30 days with the 30 days before
+# The application decides "today" in Australia/Brisbane, which is UTC+10 all year (no daylight
+# saving). The offset is applied to UTC in SQL, so the result does not depend on the time zone
+# the MySQL server happens to run in.
+BUSINESS_UTC_OFFSET_HOURS = 10
 BATCH_ROWS = 500            # rows per multi-row INSERT statement
 COMPANY_COUNT = 150
 NULL_SALARY_SHARE = 0.08    # postings that do not advertise a salary (both columns NULL)
@@ -783,7 +787,7 @@ def render_sql(companies: list, postings: list) -> str:
         posting_rows.append(
             f"({p['id']},{p['role'].id},{sql_string(p['title'])},{p['company']['id']},"
             f"{sql_string(p['location'])},{salary},{p['employment_type']},"
-            f"DATE_SUB(UTC_DATE(), INTERVAL {p['days_ago']} DAY),"
+            f"DATE_SUB(@today, INTERVAL {p['days_ago']} DAY),"
             f"{sql_string(p['description'])})"
         )
         link_rows.extend(f"({p['id']},{skill_id})"
@@ -798,13 +802,14 @@ def render_sql(companies: list, postings: list) -> str:
         "--",
         "-- Loading it REPLACES every company and job posting (see load_seed.sh). Job roles and",
         "-- skills are not touched: they come from the job-service Flyway migrations.",
-        "-- posted_date is relative to the day the file is loaded (today-179 .. today, UTC),",
+        "-- posted_date is relative to the day the file is loaded (today-179 .. today, where",
+        "-- today is the current date in Brisbane, the application's business time zone),",
         "-- so the 30-day analytics windows always contain data.",
         "",
         "SET NAMES utf8mb4;",
-        "-- Freeze this session's clock: every UTC_DATE() below then returns the same day even",
-        "-- if the load happens to run across midnight UTC.",
-        "SET timestamp = UNIX_TIMESTAMP();",
+        "-- Today in Brisbane, computed once so that a load running across midnight cannot split",
+        "-- the dates over two days.",
+        f"SET @today = DATE(UTC_TIMESTAMP() + INTERVAL {BUSINESS_UTC_OFFSET_HOURS} HOUR);",
         "",
         "-- One transaction: if anything fails, the previous data stays in place.",
         "START TRANSACTION;",

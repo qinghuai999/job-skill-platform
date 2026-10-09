@@ -4,6 +4,9 @@ services:
   mysql:
     image: mysql:8.4
     environment:
+      # Server time zone. Affects only what NOW()/CURDATE() and command-line queries display;
+      # stored TIMESTAMP values are instants and the services do not depend on this setting.
+      TZ: ${APP_TIME_ZONE:-Australia/Brisbane}
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD in .env}
       USER_DB_PASSWORD: ${USER_DB_PASSWORD:?set USER_DB_PASSWORD in .env}
       JOB_DB_PASSWORD: ${JOB_DB_PASSWORD:?set JOB_DB_PASSWORD in .env}

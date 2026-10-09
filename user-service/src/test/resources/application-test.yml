@@ -11,7 +11,7 @@ app:
     jwt:
       secret: test-only-signing-key-of-at-least-32-bytes
       issuer: job-skill-platform
-      ttl: PT1H
+      ttl: P7D
   bootstrap-admin:
     email: ""
     password: ""

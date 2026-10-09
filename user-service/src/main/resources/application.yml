@@ -34,12 +34,21 @@ management:
       probes:
         enabled: true
 
+logging:
+  pattern:
+    # Log timestamps are written in the business time zone whatever zone the host or container uses.
+    dateformat: "yyyy-MM-dd'T'HH:mm:ss.SSSXXX, ${app.time-zone}"
+
 app:
+  # The zone that decides which day is "today" (analytics periods) and the zone of log timestamps.
+  time-zone: ${APP_TIME_ZONE:Australia/Brisbane}
   security:
     jwt:
       secret: ${JWT_SECRET}
       issuer: ${JWT_ISSUER:job-skill-platform}
-      ttl: ${JWT_TTL:PT1H}
+      # Lifetime of an access token, as an ISO-8601 duration. There is no refresh token, so this is
+      # how long a user stays signed in.
+      ttl: ${JWT_TTL:P7D}
   bootstrap-admin:
     email: ${ADMIN_EMAIL:}
     password: ${ADMIN_PASSWORD:}

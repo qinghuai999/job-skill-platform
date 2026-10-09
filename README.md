@@ -73,7 +73,7 @@ docker compose up -d
 Sign in as the administrator with `ADMIN_EMAIL` / `ADMIN_PASSWORD` from your `.env`, or
 register a normal account from the login page.
 
-Posting dates in the dataset are relative to the day it is loaded, because the trend analytics
+Posting dates in the dataset are relative to the day it is loaded (Brisbane date), because the trend analytics
 compare the last 30 days with the 30 days before. Re-run step 4 to refresh them. Loading
 replaces every company and job posting, including ones added through the admin form.
 
@@ -96,6 +96,8 @@ local development they come from the root `.env` file, which is never committed.
 | Variable | Used by | Purpose |
 | --- | --- | --- |
 | `JWT_SECRET` | all services | HS256 signing key shared by the three services (at least 32 bytes) |
+| `JWT_TTL` | user-service | Optional. How long a login lasts, as an ISO-8601 duration (default `P7D`, 7 days) |
+| `APP_TIME_ZONE` | all services | Optional. Business time zone: decides which day is "today" and the zone of log timestamps (default `Australia/Brisbane`) |
 | `USER_DB_URL`, `USER_DB_USERNAME`, `USER_DB_PASSWORD` | user-service | Connection to `user_db` |
 | `JOB_DB_URL`, `JOB_DB_USERNAME`, `JOB_DB_PASSWORD` | job-service | Connection to `job_db` |
 | `INTERACTION_DB_URL`, `INTERACTION_DB_USERNAME`, `INTERACTION_DB_PASSWORD` | interaction-service | Connection to `interaction_db` |
@@ -120,6 +122,9 @@ The services are written to run as stateless containers behind a load balancer:
 - Graceful shutdown is enabled, so in-flight requests finish during a rolling update.
 - Flyway takes a database lock while migrating, so several replicas can start at once.
 - Redis is optional at runtime: if it is unreachable, analytics are computed from MySQL.
+- Time does not depend on the container's zone: "today", log timestamps and displayed times use
+  `APP_TIME_ZONE` (default `Australia/Brisbane`). If you change it, build the frontend with the
+  same value in `VITE_TIME_ZONE` and adjust the offset in `database/seed/generate_seed.py`.
 - Route by path prefix as listed in [docs/API_CONTRACT.md](docs/API_CONTRACT.md#routing);
   `/api/internal` must not be reachable from outside.
 

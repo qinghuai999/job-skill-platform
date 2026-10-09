@@ -93,6 +93,10 @@ describe('formatDateTime', () => {
   it('returns input it cannot parse unchanged', () => {
     expect(formatDateTime('not a date')).toBe('not a date');
   });
+
+  it('uses the business time zone when none is given', () => {
+    expect(plainSpaces(formatDateTime('2026-10-09T10:30:00Z'))).toMatch(/^9 Oct 2026, 8:30 pm$/i);
+  });
 });
 
 describe('formatRelativeTime', () => {

@@ -158,7 +158,7 @@ job_mysql --table --execute="
   UNION ALL SELECT 'job_postings', COUNT(*) FROM job_postings
   UNION ALL SELECT 'job_posting_skills', COUNT(*) FROM job_posting_skills;
   SELECT MIN(posted_date) AS oldest_posting, MAX(posted_date) AS newest_posting,
-         UTC_DATE() AS today_utc
+         DATE(UTC_TIMESTAMP() + INTERVAL 10 HOUR) AS today_in_brisbane
   FROM job_postings;" \
   || fail "the data was loaded, but the row counts could not be read."
 

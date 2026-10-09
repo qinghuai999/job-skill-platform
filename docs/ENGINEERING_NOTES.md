@@ -51,7 +51,10 @@ com.jobskill.<service>
 - Log with SLF4J. Never log passwords, tokens or secrets. No `System.out`.
 - No configuration values in code: use `application.yml` with environment-variable placeholders,
   bound through `@ConfigurationProperties` records.
-- Inject `java.time.Clock` wherever "now" or "today" matters so tests can fix the date.
+- Inject `java.time.Clock` wherever "now" or "today" matters so tests can fix the date. The
+  `Clock` bean runs in the business time zone (`app.time-zone`, default `Australia/Brisbane`),
+  so `LocalDate.now(clock)` is the Brisbane date on any host. Never call `LocalDate.now()`
+  without the clock: in a container that is the UTC date.
 
 ## Enums stored as integers
 
@@ -71,7 +74,9 @@ The mapping is written in the column's SQL `COMMENT` and in `docs/PROJECT_SPEC.m
 - Schema changes are new Flyway files (`V3__...sql`); never edit a migration that has been applied.
 - No foreign keys and no repositories across schemas.
 - Timestamps are `Instant` in Java and `TIMESTAMP` in MySQL. The JDBC session is pinned to UTC
-  in the connection URL. Do not set `hibernate.jdbc.time_zone`: it shifts `LocalDate` values by
+  in the connection URL so the conversion is the same on every host. This is independent of the
+  business time zone: an instant is the same moment in any zone, and the zone is applied only
+  when a date is derived from it or when it is displayed. Do not set `hibernate.jdbc.time_zone`: it shifts `LocalDate` values by
   a day on hosts east of UTC.
 
 ## Tests

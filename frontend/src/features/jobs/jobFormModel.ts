@@ -1,4 +1,5 @@
 import { isEmploymentType, type EmploymentType, type JobDetail, type JobWriteRequest } from '@/types/api';
+import { businessToday } from '@/utils/businessTime';
 
 /**
  * The admin job form's data: what the inputs hold, the validation rules, and the conversion to
@@ -192,14 +193,12 @@ export function parseJobForm(values: JobFormValues): JobFormResult {
 }
 
 /**
- * Today's date in UTC as `YYYY-MM-DD`: the default posted date for a new job.
+ * Today's date as `YYYY-MM-DD`: the default posted date for a new job.
  *
- * UTC rather than the browser's zone because the backend's analytics define "today" in UTC.
- * A local date that is already tomorrow in UTC (any Australian morning) would be a future
- * posting to the backend and would be left out of the current 30-day period.
+ * Taken in the business time zone rather than the browser's, because that is where the backend
+ * decides which day is "today". A date that is already tomorrow there would be a future posting
+ * and would be left out of the current 30-day analytics period.
  */
 export function todayIsoDate(now: Date = new Date()): string {
-  const month = String(now.getUTCMonth() + 1).padStart(2, '0');
-  const day = String(now.getUTCDate()).padStart(2, '0');
-  return `${now.getUTCFullYear()}-${month}-${day}`;
+  return businessToday(now);
 }

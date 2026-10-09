@@ -11,7 +11,8 @@ wins and the difference is listed under [Decisions beyond the spec](#decisions-b
 | --- | --- |
 | Base path | Every endpoint starts with `/api`. |
 | Format | JSON request and response bodies, UTF-8. |
-| Dates | `postedDate` is an ISO date (`2026-10-09`). Timestamps are ISO-8601 instants in UTC (`2026-10-09T10:30:00Z`). |
+| Dates | `postedDate` is an ISO date (`2026-10-09`). Timestamps are ISO-8601 instants, written in UTC (`2026-10-09T10:30:00Z`). |
+| Time zone | The business time zone is `Australia/Brisbane` (`APP_TIME_ZONE`). It decides which day is "today" and is the zone the frontend displays times in. Instants on the wire stay in UTC; only their presentation uses the business zone. |
 | Enums | Sent as names (`FULL_TIME`), never as the integer codes stored in the database. |
 | Money | `salaryMin` / `salaryMax` are annual amounts as JSON numbers, or `null` when not advertised. |
 | Authentication | `Authorization: Bearer <token>`. Required on **every** endpoint except `POST /api/auth/register`, `POST /api/auth/login` and `/actuator/health/**`. |
@@ -26,7 +27,7 @@ HS256 JWT signed with the shared `JWT_SECRET`. Each service verifies it locally.
 | `iss` | `job-skill-platform` |
 | `sub` | User id as a string, e.g. `"42"` |
 | `role` | `USER` or `ADMIN` |
-| `iat`, `exp` | Issued-at and expiry; lifetime is 3600 seconds |
+| `iat`, `exp` | Issued-at and expiry; lifetime is 604800 seconds (7 days, `JWT_TTL`) |
 
 ### Error response
 
@@ -94,7 +95,7 @@ Every error from every service has this shape.
 ```json
 {
   "accessToken": "...",
-  "expiresIn": 3600,
+  "expiresIn": 604800,
   "user": { "id": 1, "email": "user@example.com", "displayName": "Kiki", "role": "USER" }
 }
 ```
@@ -224,7 +225,7 @@ Create and update both evict the three dashboard caches.
 
 ### Analytics
 
-"Today" is the current date in UTC. The **current period** is the 30 days ending today
+"Today" is the current date in the business time zone (Brisbane). The **current period** is the 30 days ending today
 (`today-29 .. today`); the **previous period** is the 30 days before that
 (`today-59 .. today-30`).
 
@@ -399,3 +400,5 @@ server proxies them; in the cloud an Ingress does.
 | `idx_favourites_user_created (user_id, created_at)` replaces the spec's `idx_favourites_user (user_id)` | The spec's index duplicates the leading column of the unique key; this one serves the newest-first listing |
 | Trending puts new roles first with `growthRate: null` | Avoids dividing by zero while still surfacing them |
 | No logout endpoint | Tokens are stateless; the frontend discards the token |
+| Access tokens last 7 days instead of the spec's 1 hour | Requested by the project owner. There is no refresh token, so the token lifetime is how long a user stays signed in. The cost: a token cannot be revoked, and a role change takes effect only at the next login |
+| "Today" is the Brisbane date, not the server's or UTC's | Requested by the project owner. Containers usually run in UTC, where the date changes at 10 am Brisbane time |

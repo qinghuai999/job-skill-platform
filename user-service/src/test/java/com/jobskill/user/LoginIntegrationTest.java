@@ -45,7 +45,7 @@ class LoginIntegrationTest {
                 .andReturn());
 
         assertThat(response).containsOnlyKeys("accessToken", "expiresIn", "user");
-        assertThat(response).containsEntry("expiresIn", 3600);
+        assertThat(response).containsEntry("expiresIn", 604800);
         assertThat(response.get("user")).isEqualTo(
                 Map.of("id", (int) userId, "email", email, "displayName", "Kiki", "role", "USER"));
 
@@ -53,7 +53,7 @@ class LoginIntegrationTest {
         assertThat(token.getSubject()).isEqualTo(Long.toString(userId));
         assertThat(token.getClaimAsString("role")).isEqualTo("USER");
         assertThat(token.getClaimAsString("iss")).isEqualTo(JwtTestSupport.ISSUER);
-        assertThat(Duration.between(token.getIssuedAt(), token.getExpiresAt())).isEqualTo(Duration.ofHours(1));
+        assertThat(Duration.between(token.getIssuedAt(), token.getExpiresAt())).isEqualTo(Duration.ofDays(7));
         assertThat(token.getIssuedAt()).isCloseTo(Instant.now(), within(1, ChronoUnit.MINUTES));
     }
 

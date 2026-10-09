@@ -138,7 +138,7 @@ Data Engineer         Melbourne   $110k-$140k   [Edit]
 初始版本：
 
 ``` text
-Access Token TTL = 1 hour
+Access Token TTL = 7 days
 ```
 
 暂不实现：
@@ -1160,7 +1160,7 @@ Response：
 ``` json
 {
   "accessToken": "...",
-  "expiresIn": 3600,
+  "expiresIn": 604800,
   "user": {
     "id": 1,
     "email": "user@example.com",

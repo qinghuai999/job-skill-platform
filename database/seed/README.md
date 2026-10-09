@@ -86,14 +86,17 @@ and browsing history kept by interaction-service stay valid.
 ## Why the dates are relative
 
 The analytics compare "the last 30 days" with "the 30 days before", counted back from
-today in UTC. With fixed calendar dates the dataset would age: a month after it was
+today in Brisbane, the application's business time zone. With fixed calendar dates the dataset would age: a month after it was
 generated the current period would be empty and every trend would disappear. Each posting
 therefore stores its date as an offset from the day it is loaded:
 
 ```sql
-DATE_SUB(UTC_DATE(), INTERVAL 17 DAY)
+SET @today = DATE(UTC_TIMESTAMP() + INTERVAL 10 HOUR);
+-- ...
+DATE_SUB(@today, INTERVAL 17 DAY)
 ```
 
-The offsets run from 0 (today) to 179. `UTC_DATE()` is used because the application also
-computes "today" in UTC. The data still ages after loading, one day per day; run
+The offsets run from 0 (today) to 179. Brisbane is UTC+10 all year, so adding ten hours to
+UTC gives the Brisbane date whatever time zone the MySQL server itself runs in. The data
+still ages after loading, one day per day; run
 `load_seed.sh` again before a demonstration to make the figures match the table above.

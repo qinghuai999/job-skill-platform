@@ -18,7 +18,7 @@ public record AnalyticsPeriods(
 
     static final int PERIOD_LENGTH_DAYS = 30;
 
-    /** @param today the current date in UTC */
+    /** @param today the current date in the business time zone */
     public static AnalyticsPeriods endingOn(LocalDate today) {
         // "30 days ending today" includes today itself, hence one day less than the length.
         LocalDate currentStart = today.minusDays(PERIOD_LENGTH_DAYS - 1);

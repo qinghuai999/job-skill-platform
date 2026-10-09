@@ -1,5 +1,7 @@
 /** Pure display helpers. No React, no state; every function is safe to call with odd input. */
 
+import { BUSINESS_TIME_ZONE } from './businessTime';
+
 const LOCALE = 'en-AU';
 
 /** Shown wherever a value is absent, so empty cells never look like a rendering bug. */
@@ -93,8 +95,8 @@ export function formatDate(isoDate: string): string {
   return dateFormatter.format(date);
 }
 
-/** An ISO-8601 instant as a local date and time, e.g. `9 Oct 2026, 9:30 pm`. */
-export function formatDateTime(isoInstant: string, timeZone?: string): string {
+/** An ISO-8601 instant as a date and time in the business time zone, e.g. `9 Oct 2026, 8:30 pm`. */
+export function formatDateTime(isoInstant: string, timeZone: string = BUSINESS_TIME_ZONE): string {
   const date = new Date(isoInstant);
   if (Number.isNaN(date.getTime())) {
     return isoInstant;
