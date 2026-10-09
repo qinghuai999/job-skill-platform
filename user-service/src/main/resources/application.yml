@@ -1,0 +1,46 @@
+# Every environment-specific value comes from an environment variable.
+# For local development the variables are read from the repository-root .env file (see .env.example);
+# in a container that file does not exist and the variables are injected by the platform.
+spring:
+  application:
+    name: user-service
+  config:
+    import: optional:file:../.env[.properties]
+  datasource:
+    # The session time zone is pinned to UTC so TIMESTAMP columns mean the same instant on every host.
+    url: ${USER_DB_URL:jdbc:mysql://localhost:${MYSQL_PORT:3306}/user_db?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true}
+    username: ${USER_DB_USERNAME:user_svc}
+    password: ${USER_DB_PASSWORD}
+  jpa:
+    # The schema is owned by Flyway; Hibernate only checks that entities match it.
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+server:
+  port: ${SERVER_PORT:8081}
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+app:
+  security:
+    jwt:
+      secret: ${JWT_SECRET}
+      issuer: ${JWT_ISSUER:job-skill-platform}
+      ttl: ${JWT_TTL:PT1H}
+  bootstrap-admin:
+    email: ${ADMIN_EMAIL:}
+    password: ${ADMIN_PASSWORD:}
+    display-name: ${ADMIN_DISPLAY_NAME:Administrator}

@@ -1,0 +1,45 @@
+# Every environment-specific value comes from an environment variable.
+# For local development the variables are read from the repository-root .env file (see .env.example);
+# in a container that file does not exist and the variables are injected by the platform.
+spring:
+  application:
+    name: interaction-service
+  config:
+    import: optional:file:../.env[.properties]
+  datasource:
+    # The session time zone is pinned to UTC so TIMESTAMP columns mean the same instant on every host.
+    url: ${INTERACTION_DB_URL:jdbc:mysql://localhost:${MYSQL_PORT:3306}/interaction_db?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true}
+    username: ${INTERACTION_DB_USERNAME:interaction_svc}
+    password: ${INTERACTION_DB_PASSWORD}
+  jpa:
+    # The schema is owned by Flyway; Hibernate only checks that entities match it.
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+server:
+  port: ${SERVER_PORT:8083}
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+app:
+  security:
+    jwt:
+      secret: ${JWT_SECRET}
+      issuer: ${JWT_ISSUER:job-skill-platform}
+  job-service:
+    base-url: ${JOB_SERVICE_URL:http://localhost:8082}
+    connect-timeout: ${JOB_SERVICE_CONNECT_TIMEOUT:PT2S}
+    read-timeout: ${JOB_SERVICE_READ_TIMEOUT:PT3S}

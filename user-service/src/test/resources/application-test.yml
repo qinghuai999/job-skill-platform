@@ -1,0 +1,17 @@
+# Values used only by automated tests. The database connection is supplied by Testcontainers;
+# the datasource entries below exist so placeholder resolution does not depend on a developer's .env file.
+spring:
+  datasource:
+    url: jdbc:mysql://overridden-by-testcontainers/test
+    username: test
+    password: test
+
+app:
+  security:
+    jwt:
+      secret: test-only-signing-key-of-at-least-32-bytes
+      issuer: job-skill-platform
+      ttl: PT1H
+  bootstrap-admin:
+    email: ""
+    password: ""

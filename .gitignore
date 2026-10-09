@@ -1,0 +1,21 @@
+# Secrets and local configuration
+.env
+*.local
+
+# Java / Maven
+target/
+.mvn/wrapper/maven-wrapper.jar
+
+# Node
+node_modules/
+dist/
+
+# Python
+__pycache__/
+*.pyc
+
+# IDE and OS
+.idea/
+*.iml
+.vscode/
+.DS_Store

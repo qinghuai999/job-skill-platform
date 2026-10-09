@@ -1,0 +1,53 @@
+# Every environment-specific value comes from an environment variable.
+# For local development the variables are read from the repository-root .env file (see .env.example);
+# in a container that file does not exist and the variables are injected by the platform.
+spring:
+  application:
+    name: job-service
+  config:
+    import: optional:file:../.env[.properties]
+  datasource:
+    # The session time zone is pinned to UTC so DATE and TIMESTAMP values mean the same thing on every host.
+    url: ${JOB_DB_URL:jdbc:mysql://localhost:${MYSQL_PORT:3306}/job_db?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true}
+    username: ${JOB_DB_USERNAME:job_svc}
+    password: ${JOB_DB_PASSWORD}
+  jpa:
+    # The schema is owned by Flyway; Hibernate only checks that entities match it.
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      # Short timeouts: when Redis is down a request must fall back to MySQL quickly instead of hanging.
+      connect-timeout: 500ms
+      timeout: 500ms
+
+server:
+  port: ${SERVER_PORT:8082}
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  health:
+    # Redis is an optional cache. If it counted towards health, a Redis outage would take
+    # this service out of rotation even though it can still answer every request from MySQL.
+    redis:
+      enabled: false
+
+app:
+  security:
+    jwt:
+      secret: ${JWT_SECRET}
+      issuer: ${JWT_ISSUER:job-skill-platform}
