@@ -241,6 +241,8 @@ current period  = 最近 30 天
 previous period = 前 30 天
 ```
 
+“今天”按业务时区 Australia/Brisbane 的日期计算；日志时间和界面显示的时间也使用该时区，不随服务器或容器所在时区变化。
+
 增长率：
 
 ``` text
