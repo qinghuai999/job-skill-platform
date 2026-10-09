@@ -26,6 +26,15 @@ spring:
       # Short timeouts: when Redis is down a request must fall back to MySQL quickly instead of hanging.
       connect-timeout: 500ms
       timeout: 500ms
+      # Redis is used through the cache abstraction only; without this Spring Data inspects every
+      # JPA repository as a possible Redis repository at startup.
+      repositories:
+        enabled: false
+  jackson:
+    datatype:
+      enum:
+        # Enums travel as names. Without this a JSON number is accepted and read as the enum's ordinal.
+        fail-on-numbers-for-enums: true
 
 server:
   port: ${SERVER_PORT:8082}
@@ -51,3 +60,8 @@ app:
     jwt:
       secret: ${JWT_SECRET}
       issuer: ${JWT_ISSUER:job-skill-platform}
+  cache:
+    dashboard:
+      # How long the popular-roles, trending-roles and popular-skills results are served from Redis
+      # before being recomputed from MySQL. Job writes evict them immediately, whatever this value.
+      ttl: ${DASHBOARD_CACHE_TTL:PT5M}

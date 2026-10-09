@@ -5,6 +5,18 @@ spring:
     url: jdbc:mysql://overridden-by-testcontainers/test
     username: test
     password: test
+  jpa:
+    properties:
+      hibernate:
+        # Lets tests assert how many SQL statements a request issues (no N+1 queries).
+        generate_statistics: true
+
+logging:
+  level:
+    # Spring pauses a cached test context while another one is in use, which shuts down its Redis
+    # client. In the "Redis unreachable" context that happens while refused connection attempts
+    # still have a timer pending, and Netty then logs one stack trace per attempt. It is harmless.
+    io.netty.util.concurrent.DefaultPromise.rejectedExecution: "off"
 
 app:
   security:
