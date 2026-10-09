@@ -191,9 +191,15 @@ export function parseJobForm(values: JobFormValues): JobFormResult {
   };
 }
 
-/** Today's date in the user's time zone as `YYYY-MM-DD`: the default posted date for a new job. */
+/**
+ * Today's date in UTC as `YYYY-MM-DD`: the default posted date for a new job.
+ *
+ * UTC rather than the browser's zone because the backend's analytics define "today" in UTC.
+ * A local date that is already tomorrow in UTC (any Australian morning) would be a future
+ * posting to the backend and would be left out of the current 30-day period.
+ */
 export function todayIsoDate(now: Date = new Date()): string {
-  const month = String(now.getMonth() + 1).padStart(2, '0');
-  const day = String(now.getDate()).padStart(2, '0');
-  return `${now.getFullYear()}-${month}-${day}`;
+  const month = String(now.getUTCMonth() + 1).padStart(2, '0');
+  const day = String(now.getUTCDate()).padStart(2, '0');
+  return `${now.getUTCFullYear()}-${month}-${day}`;
 }

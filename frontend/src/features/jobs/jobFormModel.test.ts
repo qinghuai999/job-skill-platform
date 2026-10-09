@@ -178,7 +178,12 @@ describe('form values', () => {
     });
   });
 
-  it('formats today as a local ISO date', () => {
-    expect(todayIsoDate(new Date(2026, 0, 5, 23, 30))).toBe('2026-01-05');
+  it('formats today as a UTC ISO date', () => {
+    expect(todayIsoDate(new Date(Date.UTC(2026, 0, 5, 23, 30)))).toBe('2026-01-05');
+  });
+
+  it('uses the UTC date even when the local date is already the next day', () => {
+    // 08:00 on 6 January in Brisbane (UTC+10) is still 5 January in UTC.
+    expect(todayIsoDate(new Date('2026-01-06T08:00:00+10:00'))).toBe('2026-01-05');
   });
 });

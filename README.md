@@ -74,7 +74,8 @@ Sign in as the administrator with `ADMIN_EMAIL` / `ADMIN_PASSWORD` from your `.e
 register a normal account from the login page.
 
 Posting dates in the dataset are relative to the day it is loaded, because the trend analytics
-compare the last 30 days with the 30 days before. Re-run step 4 to refresh them.
+compare the last 30 days with the 30 days before. Re-run step 4 to refresh them. Loading
+replaces every company and job posting, including ones added through the admin form.
 
 ## Tests
 
@@ -99,6 +100,7 @@ local development they come from the root `.env` file, which is never committed.
 | `JOB_DB_URL`, `JOB_DB_USERNAME`, `JOB_DB_PASSWORD` | job-service | Connection to `job_db` |
 | `INTERACTION_DB_URL`, `INTERACTION_DB_USERNAME`, `INTERACTION_DB_PASSWORD` | interaction-service | Connection to `interaction_db` |
 | `REDIS_HOST`, `REDIS_PORT` | job-service | Analytics cache |
+| `DASHBOARD_CACHE_TTL` | job-service | Optional. Lifetime of cached analytics as an ISO-8601 duration (default `PT5M`) |
 | `JOB_SERVICE_URL` | interaction-service | Base URL of job-service |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_DISPLAY_NAME` | user-service | Administrator created on first startup |
 | `SERVER_PORT` | all services | HTTP port (defaults 8081, 8082, 8083) |
