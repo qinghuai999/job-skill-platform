@@ -1,0 +1,10 @@
+/* Layout shared by page components. Pages compose features; they own spacing, not styling. */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.narrow {
+  max-width: 52rem;
+}

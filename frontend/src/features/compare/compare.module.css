@@ -1,0 +1,145 @@
+/* Role selectors */
+.selectors {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: end;
+}
+
+.versus {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+@media (max-width: 40rem) {
+  .selectors {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .versus {
+    flex-direction: row;
+    justify-content: center;
+  }
+}
+
+/* Comparison table */
+.tableWrap {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  table-layout: fixed;
+  font-size: var(--font-size-sm);
+}
+
+.table th,
+.table td {
+  padding: var(--space-4);
+  border-top: 1px solid var(--color-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.table thead th {
+  padding-top: var(--space-2);
+  border-top: 0;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+.metricColumn {
+  width: 26%;
+}
+
+.table tbody th {
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-medium);
+}
+
+.figure {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.note {
+  margin-top: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.track {
+  height: 0.375rem;
+  max-width: 14rem;
+  margin-top: var(--space-2);
+  background: var(--color-surface-muted);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+.fill {
+  width: var(--bar-size, 0%);
+  min-width: 2px;
+  height: 100%;
+  background: var(--color-accent);
+  border-radius: var(--radius-pill);
+}
+
+.skills {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  counter-reset: skill;
+}
+
+.skill {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--space-2);
+  counter-increment: skill;
+}
+
+/* Name and count wrap together, so the number never ends up alone on a line. */
+.skillText {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-2);
+  overflow-wrap: anywhere;
+}
+
+.skill::before {
+  content: counter(skill) '.';
+  color: var(--color-text-subtle);
+  font-variant-numeric: tabular-nums;
+}
+
+.skillName {
+  font-weight: var(--font-weight-medium);
+}
+
+.skillCount {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+@media (max-width: 34rem) {
+  .table th,
+  .table td {
+    padding: var(--space-3) var(--space-2);
+  }
+
+  .table thead th,
+  .figure {
+    font-size: var(--font-size-md);
+  }
+
+  .metricColumn {
+    width: 28%;
+  }
+}
