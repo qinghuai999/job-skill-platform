@@ -107,19 +107,19 @@ job_mysql() {
     sh "$@"
 }
 
-# The seed refers to role ids 1-10 and skill ids 1-40 from the job-service migration
-# V2__insert_reference_data.sql. Check that they exist before deleting anything.
+# The seed refers to role ids 1-11 and skill ids 1-46 from the job-service migrations
+# (V2 and V3). Check that they exist before deleting anything.
 #   --batch              plain tab-separated output without a table border
 #   --skip-column-names  no header line, so the output is just the value
 #   --execute=SQL        run this statement and exit
 reference_rows="$(job_mysql --batch --skip-column-names --execute="
-  SELECT CONCAT((SELECT COUNT(*) FROM job_roles WHERE id BETWEEN 1 AND 10), ' roles, ',
-                (SELECT COUNT(*) FROM skills WHERE id BETWEEN 1 AND 40), ' skills');")" \
+  SELECT CONCAT((SELECT COUNT(*) FROM job_roles WHERE id BETWEEN 1 AND 11), ' roles, ',
+                (SELECT COUNT(*) FROM skills WHERE id BETWEEN 1 AND 46), ' skills');")" \
   || fail "could not read job_db as job_svc. Start job-service once so that Flyway creates the schema, then run this script again."
 
 # [ A = B ]: true when the two strings are equal.
-[ "$reference_rows" = "10 roles, 40 skills" ] \
-  || fail "job_db has $reference_rows, but the seed needs the 10 roles and 40 skills of V2__insert_reference_data.sql."
+[ "$reference_rows" = "11 roles, 46 skills" ] \
+  || fail "job_db has $reference_rows, but the seed needs the 11 roles and 46 skills of the job-service migrations (start job-service once to apply them)."
 
 echo "Loading $SEED_FILE into job_db as job_svc ..."
 

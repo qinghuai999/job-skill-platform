@@ -3,9 +3,16 @@ package com.jobskill.job.repository;
 import com.jobskill.job.entity.EmploymentType;
 import com.jobskill.job.entity.JobPosting;
 import com.jobskill.job.entity.JobPostingSkill;
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Expression;
+import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
 import jakarta.persistence.criteria.Subquery;
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
 import org.springframework.data.jpa.domain.Specification;
 
 /**
@@ -17,17 +24,47 @@ public final class JobPostingSpecifications {
     private JobPostingSpecifications() {
     }
 
+    /** Characters that separate words in a title or company name, besides the space itself. */
+    private static final List<String> WORD_SEPARATORS = List.of("(", "-", "/");
+
     /**
-     * Case-insensitive substring match on title, company name or description.
-     * Navigating to the company adds an inner join; it cannot duplicate postings because a posting
+     * The free-text keyword filter. A posting matches when a word in its title or in its company
+     * name starts with the keyword, or when it requires one of the given skills.
+     *
+     * <p>Matching is by word, never inside a word: a plain substring match made short keywords
+     * useless ("ai" matched "Retail" and "maintain"). The description is deliberately not searched
+     * for the same reason; what a posting is about is carried by its title and its skills.
+     *
+     * <p>Navigating to the company adds an inner join; it cannot duplicate postings because a posting
      * has exactly one company.
+     *
+     * @param skillIds skills whose name contains the keyword as whole words, resolved by the caller;
+     *                 may be empty
      */
-    public static Specification<JobPosting> keywordContains(String keyword) {
-        String pattern = LikePattern.containsIgnoreCase(keyword);
-        return (root, query, cb) -> cb.or(
-                cb.like(cb.lower(root.get("title")), pattern, LikePattern.ESCAPE),
-                cb.like(cb.lower(root.get("company").get("name")), pattern, LikePattern.ESCAPE),
-                cb.like(cb.lower(root.get("description")), pattern, LikePattern.ESCAPE));
+    public static Specification<JobPosting> keywordMatches(String keyword, Collection<Long> skillIds) {
+        String pattern = LikePattern.wordPrefixIgnoreCase(keyword);
+        return (root, query, cb) -> {
+            List<Predicate> alternatives = new ArrayList<>();
+            alternatives.add(cb.like(words(cb, root.get("title")), pattern, LikePattern.ESCAPE));
+            alternatives.add(cb.like(words(cb, root.get("company").get("name")), pattern, LikePattern.ESCAPE));
+            if (!skillIds.isEmpty()) {
+                alternatives.add(requiresAnySkill(root, query, cb, skillIds));
+            }
+            return cb.or(alternatives.toArray(Predicate[]::new));
+        };
+    }
+
+    /**
+     * The text in lower case with every word preceded by exactly one space, which is the form
+     * {@link LikePattern#wordPrefixIgnoreCase(String)} expects: "Software Engineer (Java)" becomes
+     * " software engineer  java)".
+     */
+    private static Expression<String> words(CriteriaBuilder cb, Expression<String> text) {
+        Expression<String> normalised = cb.lower(text);
+        for (String separator : WORD_SEPARATORS) {
+            normalised = cb.function("replace", String.class, normalised, cb.literal(separator), cb.literal(" "));
+        }
+        return cb.concat(" ", normalised);
     }
 
     public static Specification<JobPosting> locationContains(String location) {
@@ -35,22 +72,26 @@ public final class JobPostingSpecifications {
         return (root, query, cb) -> cb.like(cb.lower(root.get("location")), pattern, LikePattern.ESCAPE);
     }
 
+    /** Postings that require the skill. */
+    public static Specification<JobPosting> requiresSkill(long skillId) {
+        return (root, query, cb) -> requiresAnySkill(root, query, cb, List.of(skillId));
+    }
+
     /**
-     * Postings that require the skill.
+     * True for postings that require at least one of the skills.
      *
      * <p>Written as EXISTS rather than a join to the link table: a join would need DISTINCT to keep
      * the page and, above all, the total count correct, while EXISTS can only keep or drop a posting.
      * The subquery is a primary-key lookup on (job_posting_id, skill_id).
      */
-    public static Specification<JobPosting> requiresSkill(long skillId) {
-        return (root, query, cb) -> {
-            Subquery<Integer> link = query.subquery(Integer.class);
-            Root<JobPostingSkill> linkRoot = link.from(JobPostingSkill.class);
-            link.select(cb.literal(1)).where(
-                    cb.equal(linkRoot.get("id").get("jobPostingId"), root.get("id")),
-                    cb.equal(linkRoot.get("id").get("skillId"), skillId));
-            return cb.exists(link);
-        };
+    private static Predicate requiresAnySkill(Root<JobPosting> root, CriteriaQuery<?> query, CriteriaBuilder cb,
+            Collection<Long> skillIds) {
+        Subquery<Integer> link = query.subquery(Integer.class);
+        Root<JobPostingSkill> linkRoot = link.from(JobPostingSkill.class);
+        link.select(cb.literal(1)).where(
+                cb.equal(linkRoot.get("id").get("jobPostingId"), root.get("id")),
+                linkRoot.get("id").get("skillId").in(skillIds));
+        return cb.exists(link);
     }
 
     /**

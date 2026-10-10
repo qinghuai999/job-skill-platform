@@ -341,9 +341,12 @@ Java / Spring Boot / AWS
 
 keyword 可以匹配：
 
--   title；
--   company_name；
--   description。
+-   title（职位标题中某个单词的开头）；
+-   company_name（公司名中某个单词的开头）；
+-   skill（职位要求的技能名中的完整单词）。
+
+keyword 按单词匹配，不在单词内部匹配，也不搜索 description：按子串匹配时，短关键词会误中无关内容，例如
+“ai”会匹配到 “Retail” 和 “maintain”。
 
 V1 使用 SQL LIKE 即可。
 
@@ -783,6 +786,7 @@ Software Engineer
 Machine Learning Engineer
 Cybersecurity Engineer
 Business Analyst
+AI Engineer
 ```
 
 表：
@@ -886,6 +890,9 @@ MySQL
 Spark
 Kafka
 TensorFlow
+LLM
+AI Agents
+RAG
 ```
 
 category 可以是：
@@ -1521,8 +1528,8 @@ ADMIN 修改招聘数据后，应主动删除相关 Dashboard Cache，避免等�
 
 ``` text
 Job Postings: ~10,000
-Job Roles: ~10
-Skills: ~30-40
+Job Roles: ~11
+Skills: ~45
 Time Range: latest 6 months
 ```
 

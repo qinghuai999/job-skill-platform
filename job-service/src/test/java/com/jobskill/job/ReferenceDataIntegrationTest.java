@@ -44,23 +44,26 @@ class ReferenceDataIntegrationTest {
         mockMvc.perform(get("/api/roles").header(HttpHeaders.AUTHORIZATION, USER))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[*].name", contains(
-                        "Backend Developer", "Business Analyst", "Cloud Engineer", "Cybersecurity Engineer",
-                        "Data Engineer", "Data Scientist", "DevOps Engineer", "Frontend Developer",
-                        "Machine Learning Engineer", "Software Engineer")))
-                .andExpect(jsonPath("$[0].id").value(1))
-                .andExpect(jsonPath("$[0].category").value("SOFTWARE_DEVELOPMENT"))
-                .andExpect(jsonPath("$[1].id").value(10))
-                .andExpect(jsonPath("$[1].category").value("BUSINESS_ANALYSIS"))
-                .andExpect(jsonPath("$[2].category").value("CLOUD_INFRASTRUCTURE"))
-                .andExpect(jsonPath("$[3].category").value("CYBER_SECURITY"))
-                .andExpect(jsonPath("$[4].category").value("DATA_AI"));
+                        "AI Engineer", "Backend Developer", "Business Analyst", "Cloud Engineer",
+                        "Cybersecurity Engineer", "Data Engineer", "Data Scientist", "DevOps Engineer",
+                        "Frontend Developer", "Machine Learning Engineer", "Software Engineer")))
+                .andExpect(jsonPath("$[0].id").value(11))
+                .andExpect(jsonPath("$[0].category").value("DATA_AI"))
+                .andExpect(jsonPath("$[1].id").value(1))
+                .andExpect(jsonPath("$[1].category").value("SOFTWARE_DEVELOPMENT"))
+                .andExpect(jsonPath("$[2].id").value(10))
+                .andExpect(jsonPath("$[2].category").value("BUSINESS_ANALYSIS"))
+                .andExpect(jsonPath("$[3].category").value("CLOUD_INFRASTRUCTURE"))
+                .andExpect(jsonPath("$[4].category").value("CYBER_SECURITY"));
     }
 
     @Test
     void skillsAreListedByNameWithTheirCategoryAsAName() throws Exception {
         String response = mockMvc.perform(get("/api/skills").header(HttpHeaders.AUTHORIZATION, USER))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$", hasSize(40)))
+                .andExpect(jsonPath("$", hasSize(46)))
+                .andExpect(jsonPath("$[?(@.name == 'AI Agents')].id", contains(45)))
+                .andExpect(jsonPath("$[?(@.name == 'AI Agents')].category", contains("AI_ML")))
                 .andExpect(jsonPath("$[?(@.name == 'Java')].id", contains(1)))
                 .andExpect(jsonPath("$[?(@.name == 'Java')].category", contains("PROGRAMMING_LANGUAGE")))
                 .andExpect(jsonPath("$[?(@.name == 'Spring Boot')].category", contains("FRAMEWORK")))

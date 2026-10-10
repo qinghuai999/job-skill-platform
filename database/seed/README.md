@@ -21,10 +21,11 @@ comparison) show clear and believable results.
   (about 70% full-time, 7% part-time, 18% contract, 5% casual), an annual AUD salary range
   that depends on role and seniority (8% advertise no salary: both columns `NULL`) and a
   short description.
-- **49,056 skill links**: 3 to 7 distinct skills per posting, drawn with role-specific weights.
+- **49,081 skill links**: 3 to 7 distinct skills per posting, drawn with role-specific weights.
 
 Job roles and skills are **not** in this file. They are reference data inserted by the
-job-service migration `V2__insert_reference_data.sql`; the seed only refers to their ids.
+job-service migrations (`V2__insert_reference_data.sql` and
+`V3__add_ai_engineer_role_and_skills.sql`); the seed only refers to their ids.
 
 ## Designed trends
 
@@ -33,20 +34,24 @@ Growth is what the API calls `growthRate`: postings in the last 30 days compared
 
 | Role | Postings | Share | Last 30 days | Previous 30 | Growth | Story | Top three skills |
 | --- | ---: | ---: | ---: | ---: | ---: | --- | --- |
-| Backend Developer | 1,520 | 15.2% | 255 | 253 | +0.8% | largest, steady | Java, Spring Boot, SQL |
-| Software Engineer | 1,390 | 13.9% | 250 | 239 | +4.6% | slightly up | Java, Python, JavaScript |
-| Data Engineer | 1,210 | 12.1% | 265 | 225 | +17.8% | clearly rising | Python, SQL, Spark |
-| Frontend Developer | 1,090 | 10.9% | 166 | 175 | -5.1% | slow decline | JavaScript, TypeScript, React |
-| DevOps Engineer | 1,010 | 10.1% | 203 | 184 | +10.3% | moderate growth | Kubernetes, Docker, CI/CD |
-| Cloud Engineer | 920 | 9.2% | 193 | 169 | +14.2% | rising | AWS, Terraform, Azure |
-| Data Scientist | 880 | 8.8% | 146 | 147 | -0.7% | flat | Python, Scikit-learn, SQL |
-| Business Analyst | 790 | 7.9% | 112 | 124 | -9.7% | falling | SQL, Excel, Power BI |
-| Machine Learning Engineer | 700 | 7.0% | 188 | 144 | +30.6% | fastest rising | Python, PyTorch, TensorFlow |
-| Cybersecurity Engineer | 490 | 4.9% | 93 | 86 | +8.1% | rising | Linux, Python, Bash |
+| Backend Developer | 1,450 | 14.5% | 243 | 242 | +0.4% | largest, steady | Java, Spring Boot, SQL |
+| Software Engineer | 1,320 | 13.2% | 238 | 227 | +4.8% | slightly up | Java, Python, JavaScript |
+| Data Engineer | 1,140 | 11.4% | 250 | 212 | +17.9% | clearly rising | SQL, Python, Spark |
+| Frontend Developer | 1,020 | 10.2% | 155 | 163 | -4.9% | slow decline | JavaScript, TypeScript, React |
+| DevOps Engineer | 950 | 9.5% | 190 | 173 | +9.8% | moderate growth | Kubernetes, CI/CD, Docker |
+| Cloud Engineer | 860 | 8.6% | 180 | 158 | +13.9% | rising | AWS, Terraform, Azure |
+| Data Scientist | 820 | 8.2% | 136 | 137 | -0.7% | flat | Python, SQL, Scikit-learn |
+| Business Analyst | 740 | 7.4% | 105 | 116 | -9.5% | falling | SQL, Excel, Power BI |
+| Machine Learning Engineer | 620 | 6.2% | 166 | 128 | +29.7% | rising fast | Python, PyTorch, TensorFlow |
+| AI Engineer | 600 | 6.0% | 210 | 136 | +54.4% | newest, fastest rising | Python, LLM, AI Agents |
+| Cybersecurity Engineer | 480 | 4.8% | 91 | 84 | +8.3% | rising | Python, Linux, Bash |
 
-So "popular roles" is led by Backend Developer and "trending roles" by Machine Learning
-Engineer. The ten most required skills overall are Python (4,487 postings), SQL (3,725),
-AWS (3,590), Docker (2,815), Java (2,250), Kubernetes, CI/CD, Git, Linux and Azure.
+So "popular roles" is led by Backend Developer and "trending roles" by AI Engineer, a role
+that was barely advertised six months ago. The ten most required skills overall are Python
+(4,727 postings), SQL (3,534), AWS (3,420), Docker (2,799), Java (2,189), Kubernetes, CI/CD,
+Linux, Azure and Git. The dashboard lists the top 10 roles, so with 11 roles the smallest
+(Cybersecurity Engineer) is not in "popular roles" and the one with the lowest growth
+(Business Analyst) is not in "trending roles".
 
 The growth figures do not depend on luck: the number of postings of a role in each 30-day
 period is computed from the role's `trend` parameters, and only the split over the days

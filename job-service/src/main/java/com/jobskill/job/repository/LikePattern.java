@@ -22,6 +22,23 @@ public final class LikePattern {
         return "%" + escape(text.toLowerCase(Locale.ROOT)) + "%";
     }
 
+    /**
+     * A lower-case pattern matching a value in which some word <em>starts with</em> {@code text}.
+     * Compare it with the value in lower case and prefixed with one space, so that the first word
+     * is preceded by a space like every other word.
+     */
+    public static String wordPrefixIgnoreCase(String text) {
+        return "% " + escape(text.toLowerCase(Locale.ROOT)) + "%";
+    }
+
+    /**
+     * A lower-case pattern matching a value that contains {@code text} as whole words. Compare it
+     * with the value in lower case and wrapped in one space on each side.
+     */
+    public static String wholeWordsIgnoreCase(String text) {
+        return "% " + escape(text.toLowerCase(Locale.ROOT)) + " %";
+    }
+
     static String escape(String text) {
         StringBuilder escaped = new StringBuilder(text.length() + 4);
         for (int i = 0; i < text.length(); i++) {

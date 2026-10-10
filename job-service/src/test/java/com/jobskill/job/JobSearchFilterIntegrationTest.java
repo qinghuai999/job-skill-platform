@@ -87,7 +87,7 @@ class JobSearchFilterIntegrationTest {
 
     @Test
     void eachItemIsACompleteJobSummaryWithSkillsOrderedByName() throws Exception {
-        search("keyword", "payment")
+        search("keyword", "backend")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content", hasSize(1)))
                 .andExpect(jsonPath("$.content[0].id").value(backendAtAcme))
@@ -118,15 +118,56 @@ class JobSearchFilterIntegrationTest {
     }
 
     @Test
-    void keywordMatchesTitleCompanyNameOrDescriptionIgnoringCase() throws Exception {
-        // "backend" is in one title and in another posting's description.
-        search("keyword", "BACKEND").andExpect(matches(devOpsAtAcme, backendAtAcme));
-        // Company name only.
+    void keywordMatchesTheStartOfAWordInTheTitleOrCompanyNameIgnoringCase() throws Exception {
+        search("keyword", "BACKEND").andExpect(matches(backendAtAcme));
+        // The start of a word is enough: "Developer" twice and "DevOps".
+        search("keyword", "dev").andExpect(matches(devOpsAtAcme, backendAtAcme, frontendAtInitech));
+        // Company name, one word or a phrase.
         search("keyword", "globex").andExpect(matches(dataEngineerAtGlobex));
         search("keyword", "acme sys").andExpect(matches(devOpsAtAcme, backendAtAcme));
-        // Description only.
-        search("keyword", "sPaRk").andExpect(matches(dataEngineerAtGlobex));
         search("keyword", "no-such-word").andExpect(matches());
+    }
+
+    @Test
+    void keywordNeverMatchesInsideAWord() throws Exception {
+        // "end" is inside "Backend" and "Frontend"; "tech" is inside "Initech".
+        search("keyword", "end").andExpect(matches());
+        search("keyword", "tech").andExpect(matches());
+        search("keyword", "eloper").andExpect(matches());
+    }
+
+    @Test
+    void keywordDoesNotSearchTheDescription() throws Exception {
+        // "Spark" and "payment" appear only in descriptions.
+        search("keyword", "spark").andExpect(matches());
+        search("keyword", "payment").andExpect(matches());
+        // "backend" is a title word of one posting and a description word of another.
+        search("keyword", "backend").andExpect(matches(backendAtAcme));
+    }
+
+    @Test
+    void keywordMatchesRequiredSkillsByWholeWords() throws Exception {
+        // Java is required by two postings; the JavaScript posting must not match "java".
+        search("keyword", "java").andExpect(matches(devOpsAtAcme, backendAtAcme));
+        search("keyword", "JavaScript").andExpect(matches(frontendAtInitech));
+        // One word of a two-word skill name is a whole word.
+        search("keyword", "spring").andExpect(matches(backendAtAcme));
+        search("keyword", "boot").andExpect(matches(backendAtAcme));
+        search("keyword", "spring boot").andExpect(matches(backendAtAcme));
+        // Part of a word is not: "script" is inside "JavaScript", "pyth" is the start of "Python".
+        search("keyword", "script").andExpect(matches());
+        search("keyword", "pyth").andExpect(matches());
+    }
+
+    @Test
+    void bracketsHyphensAndSlashesInATitleSeparateWords() throws Exception {
+        long bracketed = fixtures.job().title("Software Engineer (Kotlin)").insert();
+        long hyphenated = fixtures.job().title("Full-Stack Engineer").insert();
+        long slashed = fixtures.job().title("Platform/Reliability Engineer").insert();
+
+        search("keyword", "kotlin").andExpect(matches(bracketed));
+        search("keyword", "stack").andExpect(matches(hyphenated));
+        search("keyword", "reliab").andExpect(matches(slashed));
     }
 
     @Test
@@ -209,14 +250,14 @@ class JobSearchFilterIntegrationTest {
         fixtures.job().title("Plain analyst").insert();
 
         // As wildcards, "%" and "_" would each match every posting in the table.
-        search("keyword", "%").andExpect(matches(percent));
-        search("keyword", "_").andExpect(matches(underscore));
+        search("keyword", "%").andExpect(matches());
+        search("keyword", "_").andExpect(matches());
         search("keyword", "100% r").andExpect(matches(percent));
         search("keyword", "c_s").andExpect(matches(underscore));
         // "_" must not stand for "any character" either: "C_Sharp" is not "CxSharp".
         search("keyword", "cxsharp").andExpect(matches());
         // The escape character used internally is an ordinary character to the user.
-        search("keyword", "!").andExpect(matches(bang));
+        search("keyword", "now!").andExpect(matches(bang));
         search("keyword", "now! t").andExpect(matches(bang));
     }
 

@@ -10,6 +10,7 @@ import com.jobskill.job.exception.ApiException;
 import com.jobskill.job.exception.ErrorCode;
 import com.jobskill.job.repository.JobPostingRepository;
 import com.jobskill.job.repository.JobPostingSpecifications;
+import com.jobskill.job.repository.LikePattern;
 import com.jobskill.job.repository.SkillRepository;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -53,7 +54,12 @@ public class JobQueryService {
     public PageResponse<JobSummaryResponse> search(JobSearchCriteria criteria, int page, int size) {
         List<Specification<JobPosting>> filters = new ArrayList<>();
         if (StringUtils.hasText(criteria.keyword())) {
-            filters.add(JobPostingSpecifications.keywordContains(criteria.keyword().strip()));
+            String keyword = criteria.keyword().strip();
+            // Resolved up front (the skills table is tiny) so the main query only needs an
+            // indexed EXISTS on the link table instead of joining skills for every posting.
+            List<Long> skillIds = skillRepository.findIdsByNameContainingWords(
+                    LikePattern.wholeWordsIgnoreCase(keyword));
+            filters.add(JobPostingSpecifications.keywordMatches(keyword, skillIds));
         }
         if (StringUtils.hasText(criteria.location())) {
             filters.add(JobPostingSpecifications.locationContains(criteria.location().strip()));

@@ -34,12 +34,13 @@ public class JobFixtures {
         redis.delete(List.of(CacheNames.POPULAR_ROLES, CacheNames.TRENDING_ROLES, CacheNames.POPULAR_SKILLS));
     }
 
-    /** Removes postings, links and companies, plus any role a test added beyond the ten seeded ones. */
+    /** Removes postings, links and companies, plus any role a test added beyond the seeded ones. */
     public void clearDatabase() {
         jdbc.update("DELETE FROM job_posting_skills");
         jdbc.update("DELETE FROM job_postings");
         jdbc.update("DELETE FROM companies");
-        jdbc.update("DELETE FROM job_roles WHERE id > 10");
+        // Roles 1 to 11 are reference data from the migrations; anything above was added by a test.
+        jdbc.update("DELETE FROM job_roles WHERE id > 11");
     }
 
     public JobBuilder job() {

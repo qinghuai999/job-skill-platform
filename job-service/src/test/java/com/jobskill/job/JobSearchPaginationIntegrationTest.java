@@ -148,9 +148,10 @@ class JobSearchPaginationIntegrationTest {
         search("keyword", "software", "size", "25").andExpect(jsonPath("$.content", hasSize(25)));
         long statementsForTwentyFiveRows = sqlStatements.count();
 
-        // The page with role and company, the total count, and the skills of the whole page.
-        assertThat(statementsForTwoRows).isEqualTo(3);
-        assertThat(statementsForTwentyFiveRows).isEqualTo(3);
+        // The skills named by the keyword, the page with role and company, the total count, and
+        // the skills of the whole page.
+        assertThat(statementsForTwoRows).isEqualTo(4);
+        assertThat(statementsForTwentyFiveRows).isEqualTo(4);
     }
 
     /** @param namesAndValues query parameters as name, value, name, value, ...; MockMvc URL-encodes the values */

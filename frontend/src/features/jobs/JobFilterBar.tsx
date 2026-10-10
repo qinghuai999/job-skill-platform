@@ -77,7 +77,7 @@ export function JobFilterBar({ applied, skills, onRetrySkills, onApply, onClear 
         label="Keyword"
         name="keyword"
         type="search"
-        placeholder="Title, company or description"
+        placeholder="Title, company or skill"
         optional
         hideOptionalMark
         value={draft.keyword}

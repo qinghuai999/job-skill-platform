@@ -155,7 +155,7 @@ All JobSummary fields plus `"description": "..."` (may be `null`).
 
 | Parameter | Meaning |
 | --- | --- |
-| `keyword` | Case-insensitive substring match on job title, company name or description |
+| `keyword` | Case-insensitive match by word: a word in the job title or in the company name starts with the keyword, or the job requires a skill whose name contains the keyword as whole words. The description is not searched |
 | `location` | Case-insensitive substring match on location |
 | `skill` | Exact skill name, case-insensitive (e.g. `Java`) |
 | `minSalary` | Keeps jobs whose `salaryMin` is at least this value; jobs without a salary are excluded |
@@ -163,6 +163,11 @@ All JobSummary fields plus `"description": "..."` (may be `null`).
 | `page`, `size` | See [Pagination](#pagination) |
 
 All filters are optional and combined with AND. Blank values are ignored.
+
+The keyword is treated as one phrase and never matches inside a word: `java` finds titles such
+as "Java Developer" and jobs requiring the skill Java, but not JavaScript; `ai` finds
+"AI Engineer" and the skill "AI Agents", but not "Retail". In titles and company names a word
+begins after a space, `(`, `-` or `/`; in skill names words are separated by spaces.
 Sorted by `postedDate` descending, then `id` descending.
 `200 OK` with a page of [JobSummary](#jobsummary). Unknown `employmentType` gives `400`.
 
@@ -235,7 +240,8 @@ the role is **new**: `growthRate` is `null` and `isNew` is `true`.
 
 #### `GET /api/roles/popular` — cached
 
-Top 10 roles by number of postings over all data, most postings first.
+Top 10 roles by number of postings over all data, most postings first. There are 11 roles, so
+the one with the fewest postings is not listed.
 
 ```json
 [{ "roleId": 1, "roleName": "Backend Developer", "jobCount": 1420 }]
@@ -400,5 +406,7 @@ server proxies them; in the cloud an Ingress does.
 | `idx_favourites_user_created (user_id, created_at)` replaces the spec's `idx_favourites_user (user_id)` | The spec's index duplicates the leading column of the unique key; this one serves the newest-first listing |
 | Trending puts new roles first with `growthRate: null` | Avoids dividing by zero while still surfacing them |
 | No logout endpoint | Tokens are stateless; the frontend discards the token |
+| `keyword` matches words in the title, company name and skill names, not substrings and not the description | Requested by the project owner. Substring matching made short keywords useless: `ai` matched "Retail" and "maintain" |
+| Added an eleventh role, AI Engineer, and six AI skills (LLM, LangChain, RAG, Prompt Engineering, AI Agents, Vector Database) | Requested by the project owner, to show demand for AI agent work. The dashboard rankings still list the top 10, so one role is not shown in each |
 | Access tokens last 7 days instead of the spec's 1 hour | Requested by the project owner. There is no refresh token, so the token lifetime is how long a user stays signed in. The cost: a token cannot be revoked, and a role change takes effect only at the next login |
 | "Today" is the Brisbane date, not the server's or UTC's | Requested by the project owner. Containers usually run in UTC, where the date changes at 10 am Brisbane time |

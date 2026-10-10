@@ -40,7 +40,7 @@ COMPANY_COUNT = 150
 NULL_SALARY_SHARE = 0.08    # postings that do not advertise a salary (both columns NULL)
 OUTPUT = Path(__file__).with_name("job_seed.sql")
 
-# Skill ids, copied from V2__insert_reference_data.sql.
+# Skill ids, copied from the job-service migrations (V2 and V3).
 SKILLS = {
     "Java": 1, "Python": 2, "JavaScript": 3, "TypeScript": 4, "SQL": 5, "Go": 6, "C#": 7,
     "HTML": 8, "CSS": 9, "Bash": 10, "Spring Boot": 11, "React": 12, "Node.js": 13,
@@ -49,6 +49,9 @@ SKILLS = {
     "Kubernetes": 26, "Terraform": 27, "CI/CD": 28, "Linux": 29, "Git": 30, "Spark": 31,
     "Kafka": 32, "Airflow": 33, "Tableau": 34, "Power BI": 35, "Excel": 36,
     "TensorFlow": 37, "PyTorch": 38, "Scikit-learn": 39, "NLP": 40,
+    # Added by V3__add_ai_engineer_role_and_skills.sql.
+    "LLM": 41, "LangChain": 42, "RAG": 43, "Prompt Engineering": 44, "AI Agents": 45,
+    "Vector Database": 46,
 }
 
 
@@ -56,7 +59,7 @@ SKILLS = {
 class Role:
     """Everything that makes one role's postings different from another's.
 
-    id, name   Must match job_roles in V2__insert_reference_data.sql.
+    id, name   Must match job_roles in the job-service migrations (V2 and V3).
     volume     Number of postings over the whole 180 days.
     trend      Relative posting rate at seven points in time: 180, 150, 120, 90, 60, 30 and
                0 days before the load date. The daily rate is interpolated linearly between
@@ -91,7 +94,7 @@ class Role:
 ROLES = (
     # ---- Largest role, steady demand --------------------------------------------------
     Role(
-        id=1, name="Backend Developer", volume=1520,
+        id=1, name="Backend Developer", volume=1450,
         #      -180  -150  -120   -90   -60   -30     0   days relative to the load date
         trend=(1.00, 1.01, 0.99, 1.00, 1.00, 1.00, 1.01),
         salary=(105_000, 135_000),
@@ -117,7 +120,7 @@ ROLES = (
     ),
     # ---- Slow decline ------------------------------------------------------------------
     Role(
-        id=2, name="Frontend Developer", volume=1090,
+        id=2, name="Frontend Developer", volume=1020,
         trend=(1.12, 1.10, 1.08, 1.06, 1.03, 0.98, 0.93),
         salary=(95_000, 125_000),
         titles=(
@@ -142,7 +145,7 @@ ROLES = (
     ),
     # ---- Clearly rising, accelerating over the last three months ----------------------
     Role(
-        id=3, name="Data Engineer", volume=1210,
+        id=3, name="Data Engineer", volume=1140,
         trend=(0.80, 0.82, 0.85, 0.90, 1.00, 1.17, 1.39),
         salary=(115_000, 145_000),
         titles=(
@@ -165,7 +168,7 @@ ROLES = (
     ),
     # ---- Flat --------------------------------------------------------------------------
     Role(
-        id=4, name="Data Scientist", volume=880,
+        id=4, name="Data Scientist", volume=820,
         trend=(1.02, 1.00, 0.98, 1.01, 1.01, 1.00, 0.99),
         salary=(115_000, 150_000),
         titles=(
@@ -188,7 +191,7 @@ ROLES = (
     ),
     # ---- Moderate, steady growth -------------------------------------------------------
     Role(
-        id=5, name="DevOps Engineer", volume=1010,
+        id=5, name="DevOps Engineer", volume=950,
         trend=(0.75, 0.80, 0.85, 0.90, 0.96, 1.05, 1.16),
         salary=(120_000, 150_000),
         titles=(
@@ -211,7 +214,7 @@ ROLES = (
     ),
     # ---- Rising ------------------------------------------------------------------------
     Role(
-        id=6, name="Cloud Engineer", volume=920,
+        id=6, name="Cloud Engineer", volume=860,
         trend=(0.78, 0.80, 0.84, 0.90, 0.97, 1.10, 1.26),
         salary=(120_000, 155_000),
         titles=(
@@ -235,7 +238,7 @@ ROLES = (
     ),
     # ---- Second largest, generalist profile, slightly up -------------------------------
     Role(
-        id=7, name="Software Engineer", volume=1390,
+        id=7, name="Software Engineer", volume=1320,
         trend=(0.90, 0.92, 0.94, 0.96, 0.98, 1.02, 1.07),
         salary=(105_000, 140_000),
         titles=(
@@ -260,13 +263,12 @@ ROLES = (
     ),
     # ---- Smallest but one, fastest rising: quiet early on, then takes off --------------
     Role(
-        id=8, name="Machine Learning Engineer", volume=700,
+        id=8, name="Machine Learning Engineer", volume=620,
         trend=(0.55, 0.57, 0.62, 0.72, 0.90, 1.16, 1.52),
         salary=(130_000, 170_000),
         titles=(
-            ("Machine Learning Engineer", 50, ()),
-            ("ML Engineer", 16, ()),
-            ("AI Engineer", 12, ()),
+            ("Machine Learning Engineer", 56, ()),
+            ("ML Engineer", 22, ()),
             ("MLOps Engineer", 8, ("Docker",)),
             ("Deep Learning Engineer", 6, ("Python", "PyTorch")),
             ("NLP Engineer", 5, ("NLP",)),
@@ -276,6 +278,7 @@ ROLES = (
             "Python": 12, "PyTorch": 7, "TensorFlow": 6.5, "Scikit-learn": 4.5, "NLP": 4,
             "AWS": 4, "Docker": 3.5, "SQL": 2.5, "Kubernetes": 2, "GCP": 2, "Spark": 1.5,
             "Git": 1, "Azure": 1, "CI/CD": 1, "Airflow": 0.8, "Linux": 0.8,
+            "LLM": 1.8, "RAG": 0.6,
         },
         focus=("production machine learning systems", "model training and serving pipelines",
                "large language model features", "computer vision models"),
@@ -285,7 +288,7 @@ ROLES = (
     ),
     # ---- Smallest role, rising ---------------------------------------------------------
     Role(
-        id=9, name="Cybersecurity Engineer", volume=490,
+        id=9, name="Cybersecurity Engineer", volume=480,
         trend=(0.85, 0.86, 0.90, 0.92, 0.96, 1.03, 1.12),
         salary=(118_000, 152_000),
         titles=(
@@ -310,7 +313,7 @@ ROLES = (
     ),
     # ---- Peaked about four months ago, falling since -----------------------------------
     Role(
-        id=10, name="Business Analyst", volume=790,
+        id=10, name="Business Analyst", volume=740,
         trend=(1.10, 1.15, 1.18, 1.15, 1.08, 0.97, 0.875),
         salary=(90_000, 120_000),
         titles=(
@@ -333,6 +336,31 @@ ROLES = (
         # Analyst postings list fewer technical skills than engineering postings.
         skill_counts=(40, 35, 18, 5, 2),
     ),
+    # ---- Newest role: barely advertised six months ago, now the fastest rising of all ---
+    Role(
+        id=11, name="AI Engineer", volume=600,
+        trend=(0.30, 0.34, 0.42, 0.56, 0.80, 1.20, 1.90),
+        salary=(135_000, 180_000),
+        titles=(
+            ("AI Engineer", 34, ()),
+            ("AI Agent Engineer", 20, ("AI Agents", "LLM")),
+            ("LLM Engineer", 14, ("LLM",)),
+            ("Generative AI Engineer", 12, ("LLM",)),
+            ("AI Agent Developer", 10, ("AI Agents",)),
+            ("Applied AI Engineer", 6, ()),
+            ("Prompt Engineer", 4, ("Prompt Engineering",)),
+        ),
+        skills={
+            "Python": 12, "LLM": 9, "AI Agents": 7, "RAG": 6.5, "LangChain": 6,
+            "Prompt Engineering": 5, "Vector Database": 4.5, "PyTorch": 3, "Docker": 3,
+            "AWS": 3, "NLP": 2.5, "TypeScript": 2, "SQL": 2, "GCP": 1.8, "Azure": 1.8,
+            "Kubernetes": 1.5, "PostgreSQL": 1.5, "Git": 1, "Redis": 1, "CI/CD": 0.8,
+        },
+        focus=("AI agents that plan tasks and call tools", "retrieval-augmented generation pipelines",
+               "LLM-powered product features", "evaluation and guardrails for AI agents"),
+        industries={"Software": 2, "Data & Analytics": 2, "FinTech": 1.3, "Consulting": 1.3},
+        locations={"Remote": 1.6, "Sydney": 1.2},
+    ),
 )
 
 # How many skills a posting requires: weights for 3, 4, 5, 6 and 7 skills.
@@ -345,6 +373,9 @@ COMPANION_SKILLS = {
     ("C#", ".NET"): 8,
     ("Python", "Django"): 2,
     ("HTML", "CSS"): 2.5,
+    ("AI Agents", "LLM"): 2.5,
+    ("RAG", "Vector Database"): 3,
+    ("LangChain", "LLM"): 2,
 }
 
 # Frameworks and libraries are never listed without their language: drawing one adds its
@@ -352,6 +383,7 @@ COMPANION_SKILLS = {
 LANGUAGE_OF = {
     "Spring Boot": "Java", ".NET": "C#", "Django": "Python",
     "TensorFlow": "Python", "PyTorch": "Python", "Scikit-learn": "Python",
+    "LangChain": "Python",
 }
 
 # Alternatives a single posting rarely combines: once a skill from one team is picked, the
