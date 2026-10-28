@@ -1,0 +1,35 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: job-skill-ingress
+  annotations:
+    kubernetes.io/ingress.class: "gce"   # external Google Cloud load balancer
+spec:
+  defaultBackend:            # everything that is not an API path goes to the frontend
+    service:
+      name: frontend
+      port: { number: 80 }
+  rules:
+    - http:
+        paths:
+          - path: /api/auth
+            pathType: Prefix
+            backend: { service: { name: user-service, port: { number: 8081 } } }
+          - path: /api/users
+            pathType: Prefix
+            backend: { service: { name: user-service, port: { number: 8081 } } }
+          - path: /api/jobs
+            pathType: Prefix
+            backend: { service: { name: job-service, port: { number: 8082 } } }
+          - path: /api/roles
+            pathType: Prefix
+            backend: { service: { name: job-service, port: { number: 8082 } } }
+          - path: /api/skills
+            pathType: Prefix
+            backend: { service: { name: job-service, port: { number: 8082 } } }
+          - path: /api/companies
+            pathType: Prefix
+            backend: { service: { name: job-service, port: { number: 8082 } } }
+          - path: /api/interactions
+            pathType: Prefix
+            backend: { service: { name: interaction-service, port: { number: 8083 } } }

@@ -1,0 +1,62 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: interaction-service
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: interaction-service
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1          # start one new Pod first
+      maxUnavailable: 0    # never go below the desired number of ready Pods
+  template:
+    metadata:
+      labels:
+        app: interaction-service
+    spec:
+      containers:
+        - name: interaction-service
+          image: australia-southeast1-docker.pkg.dev/project-504703/job-skill/interaction-service:v1
+          ports:
+            - containerPort: 8083
+          envFrom:
+            - configMapRef:
+                name: app-config
+          env:
+            - name: INTERACTION_DB_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: app-secrets, key: INTERACTION_DB_PASSWORD }
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef: { name: app-secrets, key: JWT_SECRET }
+          resources:
+            requests: { cpu: 250m, memory: 512Mi }
+            limits: { cpu: "1", memory: 512Mi }
+          lifecycle:
+            preStop:         # before the Pod stops, keep serving for 15 seconds,
+              exec:          # so the load balancer has time to stop sending requests to it
+                command: ["sleep", "15"]
+          startupProbe:
+            httpGet: { path: /actuator/health/liveness, port: 8083 }
+            periodSeconds: 5
+            failureThreshold: 120
+          readinessProbe:    # only ready Pods receive traffic
+            httpGet: { path: /actuator/health/readiness, port: 8083 }
+            periodSeconds: 10
+          livenessProbe:     # a Pod that stops answering is restarted
+            httpGet: { path: /actuator/health/liveness, port: 8083 }
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: interaction-service
+spec:
+  selector:
+    app: interaction-service
+  ports:
+    - port: 8083
+      targetPort: 8083

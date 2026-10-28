@@ -1,0 +1,74 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: mysql
+spec:
+  clusterIP: None          # headless Service: a stable DNS name for the single MySQL Pod
+  selector:
+    app: mysql
+  ports:
+    - port: 3306
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: mysql
+spec:
+  serviceName: mysql
+  replicas: 1              # single instance: a known single point of failure
+  selector:
+    matchLabels:
+      app: mysql
+  template:
+    metadata:
+      labels:
+        app: mysql
+    spec:
+      containers:
+        - name: mysql
+          image: mysql:8.4
+          ports:
+            - containerPort: 3306
+          env:
+            - name: TZ
+              value: Australia/Brisbane
+            - name: MYSQL_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: app-secrets, key: MYSQL_ROOT_PASSWORD }
+            - name: USER_DB_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: app-secrets, key: USER_DB_PASSWORD }
+            - name: JOB_DB_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: app-secrets, key: JOB_DB_PASSWORD }
+            - name: INTERACTION_DB_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: app-secrets, key: INTERACTION_DB_PASSWORD }
+          resources:
+            requests: { cpu: 500m, memory: 1Gi }
+            limits: { cpu: 500m, memory: 1Gi }
+          readinessProbe:
+            exec:
+              command: ["sh", "-c", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$MYSQL_ROOT_PASSWORD\" --silent"]
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/mysql
+              subPath: mysql          # a new disk has a lost+found folder; MySQL refuses a non-empty data dir
+            - name: init
+              mountPath: /docker-entrypoint-initdb.d
+      volumes:
+        - name: init
+          configMap:
+            name: mysql-init
+            defaultMode: 0755         # the init script must be executable
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        storageClassName: standard-rwo   # balanced persistent disk
+        resources:
+          requests:
+            storage: 10Gi

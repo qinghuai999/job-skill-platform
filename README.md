@@ -37,6 +37,16 @@ Documentation:
 - [docs/PROJECT_SPEC.md](docs/PROJECT_SPEC.md): the business and architecture specification.
 - [database/seed/README.md](database/seed/README.md): the synthetic dataset.
 
+Deployment:
+
+- [deploy/Deployment_Commands.ipynb](deploy/Deployment_Commands.ipynb): every command used to build, deploy and demonstrate the application on GKE, with comments.
+- [k8s/](k8s/): Kubernetes manifests for the configuration, MySQL, Redis, the four applications, autoscaling and the Ingress.
+- Dockerfiles: [user-service](user-service/Dockerfile), [job-service](job-service/Dockerfile), [interaction-service](interaction-service/Dockerfile), [frontend](frontend/Dockerfile) (with [frontend/nginx.conf](frontend/nginx.conf)).
+
+AI declaration:
+
+- [AI Declaration.md](AI%20Declaration.md): which AI and machine translation tools were used, where, and what I did myself.
+
 ## Prerequisites
 
 - JDK 17 or newer (Maven is not required; each service ships the Maven Wrapper)
@@ -138,5 +148,7 @@ interaction-service/    Spring Boot service, owns interaction_db
 database/init/          Creates the schemas and per-service accounts in the MySQL container
 database/seed/          Synthetic dataset generator, generated SQL and loader
 docs/                   Specification, API contract, engineering notes
+k8s/                    Kubernetes manifests for GKE: configuration, MySQL, Redis, the four components, HPA, Ingress
+deploy/                 Deployment_Commands.ipynb: every command used to build, deploy and demonstrate on GKE, with explanations
 docker-compose.yml      Local MySQL and Redis
 ```

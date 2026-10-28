@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+data:
+  APP_TIME_ZONE: "Australia/Brisbane"
+  USER_DB_URL: "jdbc:mysql://mysql:3306/user_db?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true"
+  JOB_DB_URL: "jdbc:mysql://mysql:3306/job_db?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true"
+  INTERACTION_DB_URL: "jdbc:mysql://mysql:3306/interaction_db?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true"
+  REDIS_HOST: "redis"
+  REDIS_PORT: "6379"
+  JOB_SERVICE_URL: "http://job-service:8082"

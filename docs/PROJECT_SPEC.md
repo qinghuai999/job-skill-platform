@@ -1,103 +1,96 @@
 # Cloud-based Job Skill Analysis Platform
 
-## 业务与数据库设计说明 / Codex 开发规格 V3
+## Business and Database Design / Codex Development Specification V3
 
-> **当前阶段范围**：本文只确定业务功能、微服务边界、数据库表结构、核心
-> API、权限规则和 Codex 实现要求。\
-> **暂不实现**：Kubernetes、GKE、Cloud SQL HA、自建 MySQL
-> HA、Ingress、云端部署和最终基础设施成本。这些将在业务功能稳定后单独设计。\
-> **目标**：先得到一个可以在本地通过 React + Spring Boot + MySQL + Redis
-> 完整运行的系统，再进入容器化与 Kubernetes 阶段。
+> **Scope of this stage**: this document only defines the business features, microservice boundaries, database tables, core APIs, permission rules and Codex implementation requirements.\
+> **Not implemented yet**: Kubernetes, GKE, Cloud SQL HA, self-managed MySQL HA, Ingress, cloud deployment and the final infrastructure cost. These will be designed separately after the business features are stable.\
+> **Goal**: first build a system that runs completely on a local machine with React + Spring Boot + MySQL + Redis, and only then move on to containerisation and Kubernetes.
 
 ------------------------------------------------------------------------
 
-# 1. 项目背景
+# 1. Project Background
 
-本项目是一个 **Cloud-based Job Skill Analysis
-Platform（云端招聘技能分析平台）**。
+This project is a **Cloud-based Job Skill Analysis Platform**.
 
-系统并不是单纯的招聘信息 CRUD
-网站，而是希望基于招聘职位数据，为用户提供：
+The system is not just a CRUD website for job postings. Based on job posting data, it provides users with:
 
--   招聘职位浏览与搜索；
--   热门职位分析；
--   职位趋势分析；
--   热门技能分析；
--   不同职业方向之间的比较；
--   收藏职位与浏览历史；
--   管理员维护招聘数据。
+-   Browsing and searching job postings
+-   Popular role analysis
+-   Role trend analysis
+-   Popular skill analysis
+-   Comparison between different career directions
+-   Favourite jobs and browsing history
+-   Job data maintenance by administrators
 
-系统最终会作为 Cloud Computing Type I Project
-部署到云端，并使用微服务、Docker、Kubernetes、负载均衡、多副本、滚动更新等技术。
+The system will finally be deployed to the cloud as a Cloud Computing Type I Project, using microservices, Docker, Kubernetes, load balancing, multiple replicas, rolling updates and other technologies.
 
-但当前开发阶段应优先完成 **业务系统本身**，不要提前把 Kubernetes
-逻辑耦合到业务代码中。
+However, the current development stage should first complete **the business system itself**, and must not couple Kubernetes logic into the business code too early.
 
 ------------------------------------------------------------------------
 
-# 2. 项目核心目标
+# 2. Core Goals of the Project
 
-系统主要回答以下问题：
+The system mainly answers the following questions:
 
-1.  当前有哪些招聘职位？
-2.  用户可以通过关键词、地点、技能、薪资等条件找到哪些职位？
-3.  当前哪些职业方向招聘数量最多？
-4.  最近哪些职业方向增长最快？
-5.  市场中哪些技能需求最高？
-6.  某两个职业方向在招聘数量、薪资、趋势和技能需求方面有什么区别？
-7.  用户可以收藏哪些职位？
-8.  用户最近浏览过哪些职位？
-9.  管理员如何新增和修改招聘职位？
+1.  What job postings are currently available?
+2.  Which jobs can users find by keyword, location, skill, salary and other conditions?
+3.  Which career directions currently have the most job postings?
+4.  Which career directions have grown fastest recently?
+5.  Which skills are in the highest demand in the market?
+6.  How do two career directions differ in number of postings, salary, trend and skill demand?
+7.  Which jobs can users save as favourites?
+8.  Which jobs has a user viewed recently?
+9.  How do administrators add and edit job postings?
 
 ------------------------------------------------------------------------
 
-# 3. 用户角色
+# 3. User Roles
 
-系统只有两个角色。
+The system has only two roles.
 
 ## 3.1 USER
 
-普通注册用户。
+A normal registered user.
 
-可以：
+Can:
 
--   注册；
--   登录；
--   查看个人信息；
--   浏览 Dashboard；
--   搜索职位；
--   筛选职位；
--   查看职位详情；
--   比较职业方向；
--   收藏职位；
--   取消收藏；
--   查看收藏列表；
--   记录浏览历史；
--   查看浏览历史；
--   删除浏览历史。
+-   Register
+-   Log in
+-   View their own profile
+-   Browse the Dashboard
+-   Search jobs
+-   Filter jobs
+-   View job details
+-   Compare career directions
+-   Save jobs as favourites
+-   Remove favourites
+-   View the favourites list
+-   Record browsing history
+-   View browsing history
+-   Delete browsing history
 
-不能：
+Cannot:
 
--   新增职位；
--   修改职位；
--   删除职位；
--   修改用户角色。
+-   Add jobs
+-   Edit jobs
+-   Delete jobs
+-   Change user roles
 
 ------------------------------------------------------------------------
 
 ## 3.2 ADMIN
 
-管理员拥有 USER 的所有能力，并额外可以：
+An administrator has all the abilities of USER, and can also:
 
--   新增 Job Posting；
--   修改 Job Posting；
--   维护职位关联的 Skills。
+-   Add a Job Posting
+-   Edit a Job Posting
+-   Maintain the Skills linked to a job
 
-管理员功能直接集成在 Job 页面中，不额外设计完全独立的后台系统。
+The administrator features are built into the Job pages. There is no separate, fully independent admin system.
 
-例如：
+For example:
 
-普通 USER：
+Normal USER:
 
 ``` text
 Jobs
@@ -106,7 +99,7 @@ Backend Developer     Sydney      $100k-$130k
 Data Engineer         Melbourne   $110k-$140k
 ```
 
-ADMIN：
+ADMIN:
 
 ``` text
 Jobs                                      [+ Add Job]
@@ -115,53 +108,53 @@ Backend Developer     Sydney      $100k-$130k   [Edit]
 Data Engineer         Melbourne   $110k-$140k   [Edit]
 ```
 
-前端是否显示按钮只能改善 UI，**真正的 ADMIN 权限必须由后端验证**。
+Showing or hiding buttons in the frontend only improves the UI. **The real ADMIN permission must be checked by the backend.**
 
 ------------------------------------------------------------------------
 
-# 4. 最终业务模块
+# 4. Final Business Modules
 
-系统分为六个主要业务模块。
+The system is divided into six main business modules.
 
 ## 4.1 Authentication
 
-功能：
+Features:
 
 -   Register
 -   Login
 -   Get Current User
 
-采用 JWT。
+Uses JWT.
 
-登录成功后返回 Access Token。
+After a successful login, an Access Token is returned.
 
-初始版本：
+Initial version:
 
 ``` text
 Access Token TTL = 7 days
 ```
 
-暂不实现：
+Not implemented yet:
 
--   Refresh Token；
--   Redis Session；
--   OAuth；
--   第三方登录。
+-   Refresh Token
+-   Redis Session
+-   OAuth
+-   Third-party login
 
-后端必须验证：
+The backend must verify:
 
--   JWT Signature；
--   Expiration；
--   User ID；
--   Role。
+-   JWT Signature
+-   Expiration
+-   User ID
+-   Role
 
 ------------------------------------------------------------------------
 
 # 5. Dashboard
 
-Dashboard 是平台的数据分析入口。
+The Dashboard is the entry point to the data analysis of the platform.
 
-首页包含四个独立 Widget。
+The home page contains four independent widgets.
 
 ``` text
 +---------------------------------------------------+
@@ -182,9 +175,9 @@ Dashboard 是平台的数据分析入口。
 +----------------------+ +--------------------------+
 ```
 
-四个 Widget 分别请求独立 API。
+The four widgets each call their own API.
 
-前端应并行请求，而不是串行等待：
+The frontend should send the requests in parallel instead of waiting for them one by one:
 
 ``` text
 Popular Roles
@@ -193,17 +186,17 @@ Popular Skills
 Recent Jobs
 ```
 
-某个 Widget 请求失败时，不应该导致整个 Dashboard 白屏。
+If one widget's request fails, the whole Dashboard must not go blank.
 
 ------------------------------------------------------------------------
 
 ## 5.1 Popular Roles
 
-定义：
+Definition:
 
-> 在指定统计范围内，按照 Job Posting 数量排序。
+> Sorted by the number of Job Postings within the given statistical range.
 
-例如：
+For example:
 
 ``` text
 Backend Developer      1420
@@ -212,7 +205,7 @@ DevOps Engineer         950
 Frontend Developer      870
 ```
 
-主要数据：
+Main data:
 
 ``` text
 job_postings
@@ -224,26 +217,26 @@ COUNT(*)
 
 ## 5.2 Trending Roles
 
-Trending 与 Popular 不相同。
+Trending is not the same as Popular.
 
-Popular：
+Popular:
 
-> 总招聘数量最多。
+> The highest total number of postings.
 
-Trending：
+Trending:
 
-> 最近一段时间相对于之前一段时间增长最快。
+> The fastest growth in a recent period compared with the period before it.
 
-建议 V1 定义：
+Suggested V1 definition:
 
 ``` text
-current period  = 最近 30 天
-previous period = 前 30 天
+current period  = last 30 days
+previous period = the 30 days before that
 ```
 
-“今天”按业务时区 Australia/Brisbane 的日期计算；日志时间和界面显示的时间也使用该时区，不随服务器或容器所在时区变化。
+"Today" is the date in the business time zone, Australia/Brisbane. Log timestamps and the times shown in the UI also use this time zone, and they do not change with the time zone of the server or container.
 
-增长率：
+Growth rate:
 
 ``` text
 growthRate =
@@ -252,22 +245,22 @@ growthRate =
 previousCount
 ```
 
-如果 previousCount = 0，需要避免除零错误。
+If previousCount = 0, division by zero must be avoided.
 
-可以采用：
+Possible approaches:
 
--   previousCount = 0 且 currentCount \> 0 时单独标记为 new；
--   或者在排行榜中要求 previousCount \> 0。
+-   When previousCount = 0 and currentCount \> 0, mark the role separately as new
+-   Or require previousCount \> 0 in the ranking
 
-实现时保持逻辑清晰即可。
+Keep the logic clear when implementing it.
 
 ------------------------------------------------------------------------
 
 ## 5.3 Popular Skills
 
-统计招聘职位中 Skill 出现次数。
+Counts how many times each Skill appears in job postings.
 
-例如：
+For example:
 
 ``` text
 Python       1830
@@ -277,7 +270,7 @@ Java         1300
 Docker       1120
 ```
 
-主要通过：
+Mainly through:
 
 ``` text
 job_posting_skills
@@ -290,32 +283,32 @@ COUNT(*)
 
 ## 5.4 Recent Job Postings
 
-按照：
+Ordered by:
 
 ``` text
 posted_date DESC
 ```
 
-返回最近招聘职位。
+Returns the most recent job postings.
 
-默认返回前 10 条。
+Returns the first 10 by default.
 
 ------------------------------------------------------------------------
 
 # 6. Job Search
 
-Jobs 页面提供完整职位列表。
+The Jobs page provides the complete list of job postings.
 
-支持：
+Supports:
 
--   Pagination；
--   Keyword Search；
--   Location；
--   Skill；
--   Minimum Salary；
--   Employment Type。
+-   Pagination
+-   Keyword Search
+-   Location
+-   Skill
+-   Minimum Salary
+-   Employment Type
 
-示例：
+Example:
 
 ``` text
 Keyword: backend
@@ -325,7 +318,7 @@ Min Salary: 100000
 Employment Type: FULL_TIME
 ```
 
-返回：
+Returns:
 
 ``` text
 Backend Developer
@@ -339,33 +332,32 @@ Java / Spring Boot / AWS
 
 ## 6.1 Keyword Search
 
-keyword 可以匹配：
+The keyword can match:
 
--   title（职位标题中某个单词的开头）；
--   company_name（公司名中某个单词的开头）；
--   skill（职位要求的技能名中的完整单词）。
+-   title (the start of a word in the job title)
+-   company_name (the start of a word in the company name)
+-   skill (a whole word in the name of a skill the job requires)
 
-keyword 按单词匹配，不在单词内部匹配，也不搜索 description：按子串匹配时，短关键词会误中无关内容，例如
-“ai”会匹配到 “Retail” 和 “maintain”。
+The keyword is matched by word, never inside a word, and the description is not searched: with substring matching, short keywords hit unrelated content, for example "ai" would match "Retail" and "maintain".
 
-V1 使用 SQL LIKE 即可。
+V1 uses SQL LIKE.
 
-不需要 Elasticsearch。
+Elasticsearch is not needed.
 
 ------------------------------------------------------------------------
 
 ## 6.2 Pagination
 
-禁止一次返回所有 Job Postings。
+Returning all Job Postings at once is not allowed.
 
-推荐：
+Recommended:
 
 ``` text
 page = 0
 size = 20
 ```
 
-响应至少包含：
+The response must contain at least:
 
 ``` json
 {
@@ -381,21 +373,21 @@ size = 20
 
 # 7. Job Details
 
-点击职位进入详情页。
+Clicking a job opens its detail page.
 
-展示：
+Shows:
 
--   Job Title；
--   Role；
--   Company；
--   Location；
--   Salary；
--   Employment Type；
--   Posted Date；
--   Description；
--   Required Skills。
+-   Job Title
+-   Role
+-   Company
+-   Location
+-   Salary
+-   Employment Type
+-   Posted Date
+-   Description
+-   Required Skills
 
-例如：
+For example:
 
 ``` text
 Backend Developer
@@ -416,16 +408,15 @@ Description
 ...
 ```
 
-登录用户访问 Job Details 时，前端应通知 Interaction Service
-记录一次浏览。
+When a logged-in user opens Job Details, the frontend should notify the Interaction Service to record one view.
 
 ------------------------------------------------------------------------
 
 # 8. Role Comparison
 
-这是本项目区别于普通招聘 CRUD 系统的重要功能。
+This is an important feature that makes this project different from a normal job CRUD system.
 
-用户选择两个职业方向：
+The user selects two career directions:
 
 ``` text
 Backend Developer
@@ -433,7 +424,7 @@ VS
 Data Engineer
 ```
 
-比较：
+Comparison:
 
   Metric             Backend Developer   Data Engineer
   ---------------- ------------------- ---------------
@@ -444,24 +435,24 @@ Data Engineer
   Top Skill 2              Spring Boot             SQL
   Top Skill 3                      AWS           Spark
 
-API 不应该由前端分别调用大量接口再拼装。
+The frontend should not call many APIs separately and combine the results itself.
 
-由 Job Service 提供一个 Comparison API，在后端完成聚合。
+The Job Service provides one Comparison API, and the aggregation is done in the backend.
 
 ------------------------------------------------------------------------
 
 # 9. Favourites
 
-登录用户可以收藏 Job Posting。
+A logged-in user can save a Job Posting as a favourite.
 
-规则：
+Rules:
 
--   同一用户不能重复收藏同一个职位；
--   收藏只保存 Job ID，不复制 Job 详情；
--   Job 详情属于 Job Service；
--   Interaction Service 不允许直接读取 Job Service 的数据库。
+-   The same user cannot save the same job twice
+-   A favourite only stores the Job ID and does not copy the job details
+-   Job details belong to the Job Service
+-   The Interaction Service must not read the Job Service's database directly
 
-流程：
+Flow:
 
 ``` text
 User
@@ -487,58 +478,57 @@ Interaction Service combines result
 Frontend
 ```
 
-必须避免：
+Must avoid:
 
 ``` text
 for each jobId:
     GET /jobs/{jobId}
 ```
 
-这种 N+1 请求。
+That is, N+1 requests.
 
-应该使用：
+Should use:
 
 ``` text
 POST /internal/jobs/batch
 ```
 
-一次获取所有 Job Details。
+This gets all Job Details in one request.
 
 ------------------------------------------------------------------------
 
 # 10. Browsing History
 
-当登录用户查看 Job Details 时：
+When a logged-in user views Job Details:
 
 ``` text
 POST /history/{jobId}
 ```
 
-如果第一次查看：
+If it is the first view:
 
 ``` text
 INSERT
 ```
 
-如果之前查看过：
+If the user has viewed it before:
 
 ``` text
 UPDATE last_viewed_at
 ```
 
-因此同一个用户对同一个 Job 只保留一条 history。
+So one user keeps only one history entry for the same Job.
 
-展示时按照：
+Sorted by:
 
 ``` text
 last_viewed_at DESC
 ```
 
-排序。
 
-与 Favourite 一样：
+Like Favourite:
 
-Interaction Service 只保存：
+The Interaction Service only stores:
 
 ``` text
 user_id
@@ -546,52 +536,52 @@ job_posting_id
 last_viewed_at
 ```
 
-不复制 Job Title、Company、Salary 等信息。
+It does not copy the Job Title, Company, Salary or other information.
 
 ------------------------------------------------------------------------
 
 # 11. Admin Job Management
 
-ADMIN 可以：
+ADMIN can:
 
 ## Add Job
 
-填写：
+Fill in:
 
--   Role；
--   Title；
--   Company；
--   Location；
--   Salary Min；
--   Salary Max；
--   Employment Type；
--   Posted Date；
--   Description；
--   Skills。
+-   Role
+-   Title
+-   Company
+-   Location
+-   Salary Min
+-   Salary Max
+-   Employment Type
+-   Posted Date
+-   Description
+-   Skills
 
-创建 Job Posting 后，同时创建对应的 `job_posting_skills` 关系。
+After a Job Posting is created, the matching `job_posting_skills` links are created at the same time.
 
-整个操作必须在 Job Service 内使用数据库事务。
+The whole operation must use a database transaction inside the Job Service.
 
 ------------------------------------------------------------------------
 
 ## Update Job
 
-ADMIN 可以修改：
+ADMIN can edit:
 
--   Role；
--   Title；
--   Company；
--   Location；
--   Salary；
--   Employment Type；
--   Posted Date；
--   Description；
--   Skills。
+-   Role
+-   Title
+-   Company
+-   Location
+-   Salary
+-   Employment Type
+-   Posted Date
+-   Description
+-   Skills
 
-如果 Skills 被修改，需要同步更新关联表。
+If the Skills are changed, the link table must be updated as well.
 
-推荐在一个 Transaction 中：
+Recommended, in one Transaction:
 
 ``` text
 update job_postings
@@ -600,13 +590,13 @@ insert new job_posting_skills
 commit
 ```
 
-失败则 rollback。
+If anything fails, roll back.
 
 ------------------------------------------------------------------------
 
-# 12. 微服务边界
+# 12. Microservice Boundaries
 
-最终后端固定为三个业务微服务。
+The backend is fixed as three business microservices.
 
 ``` text
                     React Frontend
@@ -624,7 +614,7 @@ commit
 
 # 13. User Service
 
-负责：
+Responsible for:
 
 ``` text
 Authentication
@@ -632,7 +622,7 @@ User Account
 Authorization Identity
 ```
 
-主要功能：
+Main features:
 
 ``` text
 Register
@@ -640,7 +630,7 @@ Login
 Current User
 ```
 
-不负责：
+Not responsible for:
 
 ``` text
 Jobs
@@ -654,9 +644,9 @@ Analytics
 
 # 14. Job Service
 
-这是业务最核心的 Service。
+This is the most central service of the business.
 
-负责：
+Responsible for:
 
 ``` text
 Job Posting
@@ -668,34 +658,34 @@ Role Comparison
 Admin Job Management
 ```
 
-它拥有：
+It owns:
 
 ``` text
 job_db
 ```
 
-只有 Job Service 可以直接访问 job_db。
+Only the Job Service can access job_db directly.
 
 ------------------------------------------------------------------------
 
 # 15. Interaction Service
 
-负责：
+Responsible for:
 
 ``` text
 Favourite
 Browsing History
 ```
 
-拥有：
+Owns:
 
 ``` text
 interaction_db
 ```
 
-Interaction Service 可以通过 REST 调用 Job Service。
+The Interaction Service can call the Job Service through REST.
 
-但禁止：
+But this is not allowed:
 
 ``` text
 Interaction Service
@@ -705,13 +695,13 @@ Interaction Service
       job_db
 ```
 
-这是微服务设计必须保持的边界。
+This is a boundary that the microservice design must keep.
 
 ------------------------------------------------------------------------
 
-# 16. 数据库总体设计
+# 16. Overall Database Design
 
-逻辑上使用三个 Database / Schema：
+Logically there are three Databases / Schemas:
 
 ``` text
 MySQL Instance
@@ -723,9 +713,9 @@ MySQL Instance
 +-- interaction_db
 ```
 
-即使开发阶段运行在同一个 MySQL Server 中，也必须保持逻辑隔离。
+Even if they run on the same MySQL Server during development, they must stay logically isolated.
 
-这样未来可以：
+So that in the future:
 
 ``` text
 user_db          -> independent database
@@ -733,7 +723,7 @@ job_db           -> independent database
 interaction_db   -> independent database
 ```
 
-而不需要重写业务模型。
+This can be done without rewriting the business model.
 
 ------------------------------------------------------------------------
 
@@ -754,16 +744,16 @@ CREATE TABLE users (
 );
 ```
 
-role：
+role:
 
 ``` text
 USER
 ADMIN
 ```
 
-不要保存明文 Password。
+Do not store plain-text passwords.
 
-Spring Security 使用 BCrypt。
+Spring Security uses BCrypt.
 
 ------------------------------------------------------------------------
 
@@ -771,9 +761,9 @@ Spring Security 使用 BCrypt。
 
 ## 18.1 job_roles
 
-表示职业方向，而不是具体招聘记录。
+Represents a career direction, not an individual job posting.
 
-例如：
+For example:
 
 ``` text
 Backend Developer
@@ -789,7 +779,7 @@ Business Analyst
 AI Engineer
 ```
 
-表：
+Table:
 
 ``` sql
 CREATE TABLE job_roles (
@@ -803,8 +793,7 @@ CREATE TABLE job_roles (
 
 ## 18.2 companies
 
-公司作为独立实体维护，避免在每条招聘记录中重复存储公司名称，并为后续扩展
-industry、website 等公司属性保留空间。
+Companies are kept as a separate entity. This avoids repeating the company name in every job posting and leaves room for more company attributes later, such as industry and website.
 
 ``` sql
 CREATE TABLE companies (
@@ -814,14 +803,13 @@ CREATE TABLE companies (
 ) COMMENT='Companies that publish job postings';
 ```
 
-一个 Company 可以发布多个 Job Posting。`job_postings` 通过 `company_id`
-引用公司。
+One Company can publish many Job Postings. `job_postings` references the company through `company_id`.
 
 ------------------------------------------------------------------------
 
 ## 18.3 job_postings
 
-每一行代表一个招聘职位。
+Each row is one job posting.
 
 ``` sql
 CREATE TABLE job_postings (
@@ -844,7 +832,7 @@ CREATE TABLE job_postings (
 );
 ```
 
-建议增加索引：
+Suggested indexes:
 
 ``` sql
 CREATE INDEX idx_job_role
@@ -872,7 +860,7 @@ CREATE TABLE skills (
 );
 ```
 
-例如：
+For example:
 
 ``` text
 Java
@@ -895,7 +883,7 @@ AI Agents
 RAG
 ```
 
-category 可以是：
+category can be:
 
 ``` text
 Programming Language
@@ -911,7 +899,7 @@ AI/ML
 
 ## 18.5 job_posting_skills
 
-Job Posting 和 Skill 是多对多关系。
+Job Posting and Skill have a many-to-many relationship.
 
 ``` text
 Job Posting
@@ -925,7 +913,7 @@ Job Posting Skill
 Skill
 ```
 
-表：
+Table:
 
 ``` sql
 CREATE TABLE job_posting_skills (
@@ -945,7 +933,7 @@ CREATE TABLE job_posting_skills (
 );
 ```
 
-增加反向统计索引：
+Add an index for the reverse direction, used for counting:
 
 ``` sql
 CREATE INDEX idx_jps_skill
@@ -956,37 +944,37 @@ ON job_posting_skills(skill_id);
 
 # 19. interaction_db
 
-这里有一个非常重要的微服务原则：
+There is a very important microservice principle here:
 
-**interaction_db 不建立到 user_db 或 job_db 的数据库 Foreign Key。**
+**interaction_db does not create database Foreign Keys to user_db or job_db.**
 
-例如：
+For example:
 
 ``` text
 favourites.user_id
 ```
 
-逻辑上对应：
+Logically it corresponds to:
 
 ``` text
 user_db.users.id
 ```
 
-但数据库层面不创建：
+But at the database level we do not create:
 
 ``` sql
 FOREIGN KEY user_id REFERENCES user_db.users(id)
 ```
 
-因为这会造成跨服务数据库耦合。
+This would couple the databases of different services.
 
-同理：
+In the same way:
 
 ``` text
 job_posting_id
 ```
 
-只作为逻辑 ID。
+It is only a logical ID.
 
 ------------------------------------------------------------------------
 
@@ -1006,7 +994,7 @@ CREATE TABLE favourites (
 );
 ```
 
-索引：
+Index:
 
 ``` sql
 CREATE INDEX idx_favourites_user
@@ -1031,7 +1019,7 @@ CREATE TABLE browsing_history (
 );
 ```
 
-索引：
+Index:
 
 ``` sql
 CREATE INDEX idx_history_user_time
@@ -1040,7 +1028,7 @@ ON browsing_history(user_id, last_viewed_at);
 
 ------------------------------------------------------------------------
 
-# 20. 最终数据库 ER 关系
+# 20. Final Database ER Relationships
 
 ``` text
 user_db
@@ -1121,7 +1109,7 @@ browsing_history
 
 # 21. API Specification
 
-统一 API prefix：
+Common API prefix:
 
 ``` text
 /api
@@ -1137,7 +1125,7 @@ browsing_history
 POST /api/auth/register
 ```
 
-Request：
+Request:
 
 ``` json
 {
@@ -1155,7 +1143,7 @@ Request：
 POST /api/auth/login
 ```
 
-Request：
+Request:
 
 ``` json
 {
@@ -1164,7 +1152,7 @@ Request：
 }
 ```
 
-Response：
+Response:
 
 ``` json
 {
@@ -1187,7 +1175,7 @@ Response：
 GET /api/users/me
 ```
 
-Authentication：
+Authentication:
 
 ``` text
 Bearer JWT
@@ -1203,7 +1191,7 @@ Bearer JWT
 GET /api/jobs
 ```
 
-Query Parameters：
+Query Parameters:
 
 ``` text
 keyword
@@ -1215,7 +1203,7 @@ page
 size
 ```
 
-Example：
+Example:
 
 ``` text
 /api/jobs?keyword=backend&location=Sydney&skill=Java&page=0&size=20
@@ -1237,7 +1225,7 @@ GET /api/jobs/{id}
 POST /api/jobs
 ```
 
-Role：
+Role:
 
 ``` text
 ADMIN only
@@ -1251,7 +1239,7 @@ ADMIN only
 PUT /api/jobs/{id}
 ```
 
-Role：
+Role:
 
 ``` text
 ADMIN only
@@ -1297,7 +1285,7 @@ GET /api/jobs/recent
 GET /api/roles/compare?ids=3,7
 ```
 
-V1 限制：
+V1 limit:
 
 ``` text
 exactly two role IDs
@@ -1311,7 +1299,7 @@ exactly two role IDs
 POST /api/internal/jobs/batch
 ```
 
-Request：
+Request:
 
 ``` json
 {
@@ -1319,7 +1307,7 @@ Request：
 }
 ```
 
-Response：
+Response:
 
 ``` json
 [
@@ -1332,7 +1320,7 @@ Response：
 ]
 ```
 
-该 API 主要供 Interaction Service 调用。
+This API is mainly called by the Interaction Service.
 
 ------------------------------------------------------------------------
 
@@ -1352,9 +1340,9 @@ POST /api/interactions/favourites/{jobId}
 GET /api/interactions/favourites
 ```
 
-必须返回可直接展示的 Job 信息，而不是只返回 jobId。
+It must return job information that can be displayed directly, not only the jobId.
 
-Interaction Service 应：
+The Interaction Service should:
 
 ``` text
 1. Query favourite job IDs
@@ -1379,13 +1367,13 @@ DELETE /api/interactions/favourites/{jobId}
 POST /api/interactions/history/{jobId}
 ```
 
-重复访问执行：
+A repeated visit runs:
 
 ``` text
 update last_viewed_at
 ```
 
-而不是插入重复数据。
+It does not insert a duplicate row.
 
 ------------------------------------------------------------------------
 
@@ -1395,7 +1383,7 @@ update last_viewed_at
 GET /api/interactions/history
 ```
 
-排序：
+Order:
 
 ``` text
 last_viewed_at DESC
@@ -1411,11 +1399,11 @@ DELETE /api/interactions/history/{jobId}
 
 ------------------------------------------------------------------------
 
-# 24. JWT 在微服务之间的处理
+# 24. JWT Handling Between Microservices
 
-三个后端 Service 都应该可以验证 JWT。
+All three backend services should be able to verify the JWT.
 
-逻辑：
+Logic:
 
 ``` text
 Login
@@ -1436,10 +1424,9 @@ Frontend
   +------> Interaction Service
 ```
 
-Job Service 和 Interaction Service 不需要每个请求都向 User Service 查询
-Session。
+The Job Service and Interaction Service do not need to ask the User Service about a Session on every request.
 
-它们本地验证：
+They verify locally:
 
 ``` text
 signature
@@ -1448,17 +1435,17 @@ role
 userId
 ```
 
-因此后端是 Stateless。
+So the backend is Stateless.
 
 ------------------------------------------------------------------------
 
-# 25. Redis 当前用途
+# 25. Current Use of Redis
 
-Redis **不用于 Session**。
+Redis is **not used for Sessions**.
 
-当前只用于 Job Service 的 Analytics Cache。
+It is currently used only as the Analytics Cache of the Job Service.
 
-适合缓存：
+Suitable for caching:
 
 ``` text
 Popular Roles
@@ -1466,7 +1453,7 @@ Trending Roles
 Popular Skills
 ```
 
-例如：
+For example:
 
 ``` text
 dashboard:popular-roles
@@ -1474,13 +1461,13 @@ dashboard:trending-roles
 dashboard:popular-skills
 ```
 
-TTL：
+TTL:
 
 ``` text
 5 minutes
 ```
 
-模式：
+Pattern:
 
 ``` text
 Request
@@ -1502,7 +1489,7 @@ Redis
        Cache result
 ```
 
-Redis 故障：
+Redis failure:
 
 ``` text
 Redis unavailable
@@ -1511,20 +1498,19 @@ Redis unavailable
 fallback to MySQL
 ```
 
-因此 Redis 不应该成为系统 Single Point of Failure。
+So Redis must not become a Single Point of Failure of the system.
 
-ADMIN 修改招聘数据后，应主动删除相关 Dashboard Cache，避免等待 TTL
-才刷新。
+After ADMIN changes job data, the related Dashboard Cache should be deleted at once, instead of waiting for the TTL to refresh it.
 
 ------------------------------------------------------------------------
 
 # 26. Synthetic Dataset
 
-当前项目不依赖外部招聘网站实时数据。
+The project does not depend on real-time data from external job websites.
 
-使用 Synthetic Dataset。
+It uses a Synthetic Dataset.
 
-建议规模：
+Suggested size:
 
 ``` text
 Job Postings: ~10,000
@@ -1533,11 +1519,11 @@ Skills: ~45
 Time Range: latest 6 months
 ```
 
-数据不能完全随机。
+The data must not be completely random.
 
-必须保证分析结果有意义。
+The analysis results must be meaningful.
 
-例如：
+For example:
 
 ``` text
 Data Engineer
@@ -1550,9 +1536,9 @@ DevOps Engineer
 moderate growth
 ```
 
-技能也应该与 Role 有合理相关性。
+Skills should also be reasonably related to the Role.
 
-例如：
+For example:
 
 ``` text
 Backend Developer:
@@ -1578,13 +1564,13 @@ HTML
 CSS
 ```
 
-生成数据时应设置随机种子，使 dataset 可以重复生成。
+Set a random seed when generating the data, so the dataset can be generated again in the same way.
 
 ------------------------------------------------------------------------
 
-# 27. 推荐项目目录
+# 27. Recommended Project Structure
 
-建议使用 Monorepo：
+A Monorepo is recommended:
 
 ``` text
 job-skill-platform/
@@ -1612,24 +1598,23 @@ job-skill-platform/
 +-- docker-compose.yml
 ```
 
-当前阶段 Docker Compose 可以用于本地开发。
+In the current stage Docker Compose can be used for local development.
 
-Kubernetes manifests 后续再增加：
+Kubernetes manifests will be added later:
 
 ``` text
 k8s/
 ```
 
-当前不要提前生成复杂 K8s 配置。
+Do not create complex K8s configuration in advance.
 
 ------------------------------------------------------------------------
 
-# 27.1 整数枚举与数据库注释规范
+# 27.1 Integer Enums and Database Comments
 
-为提高数据库可读性、可维护性和长期扩展能力，固定业务分类使用整数 code
-存储，并在 Java 层通过 Enum 显式映射。禁止依赖 Enum 声明顺序进行持久化。
+To make the database readable, maintainable and easy to extend in the long term, fixed business categories are stored as integer codes and mapped explicitly to Java Enums. Persisting values must never depend on the declaration order of an Enum.
 
-当前映射：
+Current mapping:
 
 ``` text
 UserRole
@@ -1659,12 +1644,9 @@ EmploymentType
 3 = CASUAL
 ```
 
-所有使用整数枚举的数据库字段必须通过 SQL `COMMENT` 写明完整 code
-mapping。Java Enum 必须保存显式 numeric code，并通过 JPA
-`AttributeConverter` 完成双向映射；不要使用
-`@Enumerated(EnumType.ORDINAL)`。
+Every database column that stores an integer enum must state the full code mapping in an SQL `COMMENT`. Java Enums must keep an explicit numeric code and map both ways through a JPA `AttributeConverter`; do not use `@Enumerated(EnumType.ORDINAL)`.
 
-当映射发生变化时，必须同步更新：
+When a mapping changes, update all of these together:
 
 ``` text
 Java Enum
@@ -1673,14 +1655,13 @@ Java Enum
 + PROJECT_SPEC.md
 ```
 
-数据库表、外键以及业务含义不明显的字段也应提供有意义的注释，避免无信息量的注释。目标是让后续开发者仅查看
-schema 也能理解字段含义。
+Tables, foreign keys and columns whose business meaning is not obvious should also have meaningful comments, and comments without information should be avoided. The goal is that a later developer can understand the columns just by reading the schema.
 
 ------------------------------------------------------------------------
 
-# 28. 后端技术要求
+# 28. Backend Technical Requirements
 
-推荐：
+Recommended:
 
 ``` text
 Java 17+
@@ -1693,7 +1674,7 @@ Redis
 Maven
 ```
 
-所有 Service 保持独立：
+All services stay independent:
 
 ``` text
 user-service/pom.xml
@@ -1701,11 +1682,11 @@ job-service/pom.xml
 interaction-service/pom.xml
 ```
 
-禁止把三个服务写成一个 Spring Boot Application。
+The three services must not be written as one Spring Boot Application.
 
 ------------------------------------------------------------------------
 
-# 29. 前端技术要求
+# 29. Frontend Technical Requirements
 
 ``` text
 React
@@ -1713,7 +1694,7 @@ React Router
 Axios / Fetch
 ```
 
-页面至少包括：
+The pages include at least:
 
 ``` text
 /login
@@ -1726,17 +1707,17 @@ Axios / Fetch
 /history
 ```
 
-ADMIN 不需要独立 `/admin` 页面。
+ADMIN does not need a separate `/admin` page.
 
-管理员 Add / Edit Job 集成在 `/jobs` 和 Job Form 中即可。
+The admin Add / Edit Job features are built into `/jobs` and the Job Form.
 
 ------------------------------------------------------------------------
 
 # 30. Error Handling
 
-所有 Service 使用统一错误响应格式。
+All services use one common error response format.
 
-例如：
+For example:
 
 ``` json
 {
@@ -1747,7 +1728,7 @@ ADMIN 不需要独立 `/admin` 页面。
 }
 ```
 
-至少处理：
+Handle at least:
 
 ``` text
 400 Validation Error
@@ -1763,11 +1744,11 @@ ADMIN 不需要独立 `/admin` 页面。
 
 # 31. Validation
 
-必须进行后端 Validation。
+Backend validation is required.
 
-例如：
+For example:
 
-Register：
+Register:
 
 ``` text
 email valid
@@ -1775,7 +1756,7 @@ password non-empty / minimum length
 displayName non-empty
 ```
 
-Job：
+Job:
 
 ``` text
 title required
@@ -1786,20 +1767,20 @@ salaryMax >= salaryMin
 postedDate required
 ```
 
-不要依赖前端 Validation 作为安全保证。
+Do not rely on frontend validation for security.
 
 ------------------------------------------------------------------------
 
 # 32. Transaction Rules
 
-必须使用 Transaction 的业务：
+Operations that must use a Transaction:
 
 ``` text
 Create Job + Skills relationship
 Update Job + Skills relationship
 ```
 
-例如：
+For example:
 
 ``` text
 BEGIN
@@ -1813,7 +1794,7 @@ INSERT INTO job_posting_skills ...
 COMMIT
 ```
 
-任何一步失败：
+If any step fails:
 
 ``` text
 ROLLBACK
@@ -1821,13 +1802,13 @@ ROLLBACK
 
 ------------------------------------------------------------------------
 
-# 33. Codex 实现原则
+# 33. Codex Implementation Principles
 
-Codex 在实现项目时必须遵循以下原则。
+Codex must follow these principles when it implements the project.
 
-### 原则 1：不要擅自改变架构
+### Principle 1: Do not change the architecture on your own
 
-固定三个后端服务：
+The three backend services are fixed:
 
 ``` text
 User Service
@@ -1835,7 +1816,7 @@ Job Service
 Interaction Service
 ```
 
-不要新增：
+Do not add:
 
 ``` text
 API Gateway
@@ -1846,11 +1827,11 @@ Service Discovery
 Config Server
 ```
 
-除非后续明确要求。
+Unless this is clearly requested later.
 
 ------------------------------------------------------------------------
 
-### 原则 2：保持数据库 ownership
+### Principle 2: Keep database ownership
 
 ``` text
 User Service        -> user_db
@@ -1858,13 +1839,13 @@ Job Service         -> job_db
 Interaction Service -> interaction_db
 ```
 
-禁止跨数据库 Repository。
+Repositories across databases are not allowed.
 
 ------------------------------------------------------------------------
 
-### 原则 3：服务间通过 REST
+### Principle 3: Services talk through REST
 
-当前唯一明确需要的同步服务调用：
+The only synchronous service call that is clearly needed now:
 
 ``` text
 Interaction Service
@@ -1873,13 +1854,13 @@ Interaction Service
 Job Service
 ```
 
-用于 Favourite / History 的 Job Details 查询。
+It is used to look up Job Details for Favourite / History.
 
 ------------------------------------------------------------------------
 
-### 原则 4：避免 N+1 Service Calls
+### Principle 4: Avoid N+1 Service Calls
 
-禁止：
+Not allowed:
 
 ``` text
 GET job 1
@@ -1889,7 +1870,7 @@ GET job 4
 ...
 ```
 
-使用：
+Use:
 
 ``` text
 POST /api/internal/jobs/batch
@@ -1897,9 +1878,9 @@ POST /api/internal/jobs/batch
 
 ------------------------------------------------------------------------
 
-### 原则 5：先完成业务，再处理 Kubernetes
+### Principle 5: Finish the business first, then deal with Kubernetes
 
-当前实现顺序：
+Current implementation order:
 
 ``` text
 Business Logic
@@ -1917,15 +1898,15 @@ Docker
 Kubernetes
 ```
 
-不要反过来。
+Not the other way round.
 
 ------------------------------------------------------------------------
 
-# 34. 推荐 Codex 开发顺序
+# 34. Recommended Codex Development Order
 
 ## Phase 1 --- Project Skeleton
 
-创建：
+Create:
 
 ``` text
 frontend
@@ -1935,13 +1916,13 @@ interaction-service
 database
 ```
 
-确保三个 Spring Boot Service 可以分别启动。
+Make sure the three Spring Boot services can each be started on their own.
 
 ------------------------------------------------------------------------
 
 ## Phase 2 --- Database
 
-完成：
+Complete:
 
 ``` text
 users
@@ -1954,13 +1935,13 @@ favourites
 browsing_history
 ```
 
-完成 migration / initialization scripts。
+Complete the migration / initialization scripts.
 
 ------------------------------------------------------------------------
 
 ## Phase 3 --- User Service
 
-优先完成：
+Complete first:
 
 ``` text
 Register
@@ -1971,7 +1952,7 @@ Role
 Spring Security
 ```
 
-测试：
+Test:
 
 ``` text
 USER token
@@ -1984,7 +1965,7 @@ invalid token
 
 ## Phase 4 --- Job Service Core
 
-完成：
+Complete:
 
 ``` text
 Job List
@@ -1994,7 +1975,7 @@ Pagination
 Job Details
 ```
 
-然后完成：
+Then complete:
 
 ``` text
 ADMIN Add Job
@@ -2005,9 +1986,9 @@ ADMIN Update Job
 
 ## Phase 5 --- Dataset
 
-生成约 10,000 条 Job Postings。
+Generate about 10,000 Job Postings.
 
-确认：
+Check:
 
 ``` text
 Role distribution meaningful
@@ -2020,7 +2001,7 @@ Salary ranges realistic enough for demonstration
 
 ## Phase 6 --- Analytics
 
-实现：
+Implement:
 
 ``` text
 Popular Roles
@@ -2030,15 +2011,15 @@ Recent Jobs
 Role Comparison
 ```
 
-必须通过 SQL/JPA 聚合动态计算。
+They must be calculated dynamically with SQL/JPA aggregation.
 
-禁止在代码里硬编码 Dashboard 数字。
+Hard-coding Dashboard numbers in the code is not allowed.
 
 ------------------------------------------------------------------------
 
 ## Phase 7 --- Interaction Service
 
-实现：
+Implement:
 
 ``` text
 Favourite
@@ -2046,21 +2027,21 @@ History
 Batch Job lookup integration
 ```
 
-测试 Job Service 不可用时的错误处理。
+Test the error handling when the Job Service is unavailable.
 
 ------------------------------------------------------------------------
 
 ## Phase 8 --- Redis
 
-只在核心 SQL Analytics 已经正确后加入 Redis。
+Add Redis only after the core SQL analytics are correct.
 
-不要先写缓存再写业务。
+Do not write the cache before the business logic.
 
 ------------------------------------------------------------------------
 
 ## Phase 9 --- Frontend
 
-实现完整用户流程：
+Implement the complete user flow:
 
 ``` text
 Register
@@ -2080,7 +2061,7 @@ History
 Role Comparison
 ```
 
-ADMIN：
+ADMIN:
 
 ``` text
 Login
@@ -2096,7 +2077,7 @@ Dashboard data updates
 
 ## Phase 10 --- Integration Test
 
-最终至少验证：
+Finally, verify at least:
 
 ``` text
 Register -> Login
@@ -2111,15 +2092,15 @@ Redis Cache Hit/Miss
 Redis Failure Fallback
 ```
 
-全部稳定后，再进入 Docker / Kubernetes / Cloud Deployment 阶段。
+After everything is stable, move on to the Docker / Kubernetes / Cloud Deployment stage.
 
 ------------------------------------------------------------------------
 
-# 35. Codex 首轮任务指令
+# 35. First Task Instruction for Codex
 
-把本文件提供给 Codex 后，第一轮不要让它直接生成整个项目。
+After giving this file to Codex, do not let it generate the whole project in the first round.
 
-建议第一条任务：
+Suggested first task:
 
 > Read PROJECT_SPEC.md completely before making any changes.\
 > This file is the authoritative business and architecture specification
@@ -2130,13 +2111,13 @@ Redis Failure Fallback
 > parts conflict with PROJECT_SPEC.md, 4. a phased implementation plan.
 > Do not modify any code in this first step.
 
-确认 Codex 理解项目后，再让它逐 Phase 实现。
+After confirming that Codex understands the project, let it implement one Phase at a time.
 
 ------------------------------------------------------------------------
 
-# 36. Codex 第二轮任务建议
+# 36. Suggested Second Task for Codex
 
-如果仓库为空：
+If the repository is empty:
 
 > Implement Phase 1 and Phase 2 only from PROJECT_SPEC.md. Create the
 > monorepo skeleton for the React frontend and the three independent
@@ -2146,7 +2127,7 @@ Redis Failure Fallback
 > show the resulting directory structure and explain how to run the
 > database and each backend service locally.
 
-之后每完成一个 Phase：
+After each Phase is finished, do:
 
 ``` text
 run
@@ -2155,9 +2136,9 @@ review
 commit
 ```
 
-再进入下一阶段。
+Then move on to the next stage.
 
-不要一次让 Codex 实现：
+Do not let Codex implement all of these at once:
 
 ``` text
 frontend
@@ -2175,13 +2156,13 @@ kubernetes
 cloud
 ```
 
-否则很难定位问题。
+Otherwise it is very hard to find where a problem comes from.
 
 ------------------------------------------------------------------------
 
-# 37. 当前冻结的业务设计
+# 37. Frozen Business Design
 
-除非后续明确修改，以下内容视为已经确定：
+Unless it is clearly changed later, the following is treated as decided:
 
 ``` text
 3 backend microservices
@@ -2228,9 +2209,9 @@ Synthetic dataset
 
 ------------------------------------------------------------------------
 
-# 38. 当前尚未冻结的基础设施设计
+# 38. Infrastructure Design Not Yet Frozen
 
-以下内容后续单独决定，不应该影响当前业务代码：
+The following will be decided separately later and must not affect the current business code:
 
 ``` text
 Exact GKE node count
@@ -2245,36 +2226,36 @@ Cloud region topology
 Production Redis deployment
 ```
 
-业务代码必须保持足够独立，使上述基础设施方案改变时，不需要重写核心业务逻辑。
+The business code must stay independent enough that changing the infrastructure plan above does not require rewriting the core business logic.
 
 ------------------------------------------------------------------------
 
-# 39. Definition of Done --- 当前业务阶段
+# 39. Definition of Done --- Current Business Stage
 
-进入 Kubernetes 阶段之前，系统至少应满足：
+Before entering the Kubernetes stage, the system must at least:
 
--   三个 Spring Boot 服务均可独立启动；
--   React 前端可以完整运行；
--   八张表正确创建；
--   Register/Login/JWT 正常；
--   USER/ADMIN 权限正确；
--   Job Search/Filter/Pagination 正常；
--   Job Detail 正常；
--   Dashboard 四类数据动态计算；
--   Role Comparison 正常；
--   Favourite 正常；
--   Browsing History 正常；
--   Interaction Service 不直接访问 job_db；
--   Batch Job API 避免 N+1；
--   ADMIN 可以新增和修改职位；
--   Redis 缓存正常；
--   Redis 失效时 Analytics 可以回退到 MySQL；
--   Synthetic Dataset 能稳定生成；
--   本地完整业务流程可以 Demo；
--   核心逻辑有基本测试；
--   没有把 Kubernetes 或 Cloud Provider 逻辑写死在业务代码中。
+-   Start each of the three Spring Boot services on its own
+-   Run the React frontend completely
+-   Create the eight tables correctly
+-   Have working Register/Login/JWT
+-   Have correct USER/ADMIN permissions
+-   Have working Job Search/Filter/Pagination
+-   Have a working Job Detail
+-   Calculate the four kinds of Dashboard data dynamically
+-   Have a working Role Comparison
+-   Have working Favourites
+-   Have working Browsing History
+-   Not let the Interaction Service access job_db directly
+-   Avoid N+1 with the Batch Job API
+-   Let ADMIN add and edit jobs
+-   Have a working Redis cache
+-   Fall back to MySQL for Analytics when Redis fails
+-   Generate the Synthetic Dataset reliably
+-   Demo the complete business flow locally
+-   Have basic tests for the core logic
+-   Not hard-code any Kubernetes or Cloud Provider logic in the business code
 
-达到以上状态后，再开始下一阶段：
+After reaching this state, start the next stage:
 
 ``` text
 Docker
@@ -2288,29 +2269,28 @@ Docker
 
 ------------------------------------------------------------------------
 
-# 40. 工业级工程实现要求（前后端）
+# 40. Industrial-Grade Engineering Requirements (Frontend and Backend)
 
-虽然本项目是课程项目，但前端和后端均必须按照**现代生产环境中常见的工程实践**进行设计和实现。
+Although this is a course project, both the frontend and the backend must be designed and implemented following **engineering practices that are common in modern production environments**.
 
-这里的"工业级"不是要求为了复杂而复杂，也不是要求堆叠大量中间件或企业框架，而是要求项目具备：
+"Industrial-grade" here does not mean being complex for its own sake or stacking many middleware products or enterprise frameworks. It means the project has:
 
--   清晰的架构边界；
--   合理的职责分离；
--   一致的代码规范；
--   良好的可读性和可维护性；
--   可测试性；
--   可扩展性；
--   安全性；
--   配置外部化；
--   基本可观测性；
--   为后续 Docker、Kubernetes 和云端部署做好准备。
+-   Clear architectural boundaries
+-   Sensible separation of responsibilities
+-   Consistent coding conventions
+-   Good readability and maintainability
+-   Testability
+-   Extensibility
+-   Security
+-   Externalised configuration
+-   Basic observability
+-   Readiness for later Docker, Kubernetes and cloud deployment
 
-Codex **不得把本项目当作简单的课程 CRUD Demo
-实现**，同时也不得以"工业级"为理由擅自增加没有明确业务价值的技术组件。
+Codex **must not implement this project as a simple course CRUD demo**, and must not use "industrial-grade" as a reason to add technical components with no clear business value.
 
-## 40.1 后端工程结构
+## 40.1 Backend Project Structure
 
-三个 Spring Boot 微服务都应保持清晰、统一的工程结构。推荐：
+The three Spring Boot microservices should all keep a clear and consistent project structure. Recommended:
 
 ``` text
 src/main/java/.../
@@ -2329,56 +2309,56 @@ src/main/java/.../
 └── common/
 ```
 
-各层职责必须明确：
+The responsibility of each layer must be clear:
 
 ``` text
 Controller
-→ 处理 HTTP 请求、参数和响应，不承载核心业务逻辑
+→ Handles HTTP requests, parameters and responses; holds no core business logic
 
 Service
-→ 业务规则、业务编排、事务边界
+→ Business rules, business orchestration, transaction boundaries
 
 Repository
-→ 数据持久化访问
+→ Data persistence access
 
 Entity
-→ 数据库持久化模型
+→ Database persistence model
 
 DTO
-→ 对外 API 输入/输出模型
+→ Input/output model of the external API
 
 Mapper
-→ Entity 与 DTO 之间的转换
+→ Conversion between Entity and DTO
 
 Client
-→ 微服务之间的 REST 调用
+→ REST calls between microservices
 
 Security
-→ JWT、Authentication、Authorization
+→ JWT, Authentication, Authorization
 
 Exception
-→ 统一异常模型与全局异常处理
+→ Common exception model and global exception handling
 
 Config
 → Framework / Infrastructure configuration
 ```
 
-禁止：
+Not allowed:
 
 ``` text
-Controller 直接访问 Repository
-Controller 堆积业务逻辑
-Repository 承担业务判断
-REST API 直接暴露 JPA Entity
+Controller accessing a Repository directly
+Controller piling up business logic
+Repository making business decisions
+REST API exposing JPA Entities directly
 ```
 
-Entity 与 API Contract 必须解耦。
+Entities and the API Contract must be decoupled.
 
 ## 40.2 Dependency Injection
 
-Spring Bean 默认使用 Constructor Injection。
+Spring Beans use Constructor Injection by default.
 
-推荐：
+Recommended:
 
 ``` java
 public JobService(JobRepository jobRepository) {
@@ -2386,20 +2366,20 @@ public JobService(JobRepository jobRepository) {
 }
 ```
 
-不要使用：
+Do not use:
 
 ``` java
 @Autowired
 private JobRepository jobRepository;
 ```
 
-这样可以提高依赖关系的可见性、可测试性和可维护性。
+This makes dependencies more visible and improves testability and maintainability.
 
-## 40.3 DTO 与 API Contract
+## 40.3 DTOs and the API Contract
 
-所有对外 API 使用明确的 Request / Response DTO。
+Every external API uses explicit Request / Response DTOs.
 
-例如：
+For example:
 
 ``` text
 CreateJobRequest
@@ -2411,13 +2391,13 @@ LoginRequest
 LoginResponse
 ```
 
-不要直接把数据库 Entity 返回给前端。
+Do not return database Entities directly to the frontend.
 
-数据库结构未来发生变化时，不应该被迫改变前端 API Contract。
+When the database structure changes in the future, the frontend API Contract should not be forced to change.
 
 ## 40.4 Validation
 
-使用 Bean Validation 对输入进行服务端校验，例如：
+Use Bean Validation for server-side validation of input, for example:
 
 ``` text
 @NotBlank
@@ -2428,21 +2408,21 @@ LoginResponse
 @PositiveOrZero
 ```
 
-前端 Validation 只用于用户体验。
+Frontend validation is only for user experience.
 
-**服务端 Validation 才是最终约束。**
+**Server-side validation is the final constraint.**
 
 ## 40.5 Exception Handling
 
-所有后端 Service 使用统一异常处理。
+All backend services use one common exception handling approach.
 
-推荐：
+Recommended:
 
 ``` text
 @RestControllerAdvice
 ```
 
-统一错误格式，例如：
+One common error format, for example:
 
 ``` json
 {
@@ -2454,11 +2434,11 @@ LoginResponse
 }
 ```
 
-禁止不同 Controller 自己随意设计不同错误结构。
+Different Controllers must not design their own error structures.
 
 ## 40.6 Configuration Management
 
-以下内容禁止硬编码在 Java / React 源代码中：
+The following must not be hard-coded in Java / React source code:
 
 ``` text
 Database URL
@@ -2471,7 +2451,7 @@ Ports
 Environment-specific configuration
 ```
 
-应通过：
+Configure them externally through:
 
 ``` text
 application.yml
@@ -2479,25 +2459,23 @@ application-{profile}.yml
 environment variables
 ```
 
-进行外部配置。
 
-开发、测试和未来生产环境应能够使用不同配置。
+Development, test and future production environments should be able to use different configuration.
 
-密码、JWT Secret 等敏感数据不得提交到 Git。
+Sensitive data such as passwords and the JWT Secret must not be committed to Git.
 
 ## 40.7 Logging
 
-后端使用标准 Logging Framework，例如 SLF4J + Logback。
+The backend uses a standard Logging Framework, such as SLF4J + Logback.
 
-禁止：
+Do not use this for formal application logs:
 
 ``` java
 System.out.println(...)
 ```
 
-作为正式应用日志。
 
-日志应该能够帮助定位：
+Logs should help to locate:
 
 ``` text
 request failure
@@ -2508,7 +2486,7 @@ cache failure
 important business operation
 ```
 
-但禁止记录：
+But must never record:
 
 ``` text
 plain-text password
@@ -2517,13 +2495,13 @@ database password
 secret
 ```
 
-日志应提供有意义的上下文，但不能泄露敏感数据。
+Logs should give meaningful context without leaking sensitive data.
 
 ## 40.8 Transaction
 
-多步骤写操作必须明确事务边界。
+Multi-step write operations must have clear transaction boundaries.
 
-例如：
+For example:
 
 ``` text
 Create Job
@@ -2536,18 +2514,18 @@ Update Job
 └── insert new relationships
 ```
 
-必须保证：
+Must guarantee:
 
 ``` text
 all succeed → COMMIT
 any failure → ROLLBACK
 ```
 
-事务逻辑应放在 Service 层。
+Transaction logic belongs in the Service layer.
 
-## 40.9 数据库工程规范
+## 40.9 Database Engineering Rules
 
-数据库设计必须重视：
+The database design must pay attention to:
 
 ``` text
 normalization
@@ -2560,26 +2538,25 @@ service ownership
 migration reproducibility
 ```
 
-所有非显而易见的表和字段应提供有意义的 SQL `COMMENT`。
+Every table and column whose meaning is not obvious should have a meaningful SQL `COMMENT`.
 
-尤其是所有整数编码 Enum 字段，必须在数据库 Schema
-中明确记录完整映射，例如：
+In particular, every integer-coded Enum column must record its full mapping in the database schema, for example:
 
 ``` sql
 role TINYINT NOT NULL
     COMMENT 'User role: 0=USER, 1=ADMIN';
 ```
 
-对应 Java Enum 必须维护显式 code。
+The matching Java Enum must keep an explicit code.
 
-禁止依赖：
+Do not rely on:
 
 ``` java
 Enum.ordinal()
 @Enumerated(EnumType.ORDINAL)
 ```
 
-推荐使用：
+Recommended:
 
 ``` text
 Enum explicit code
@@ -2587,7 +2564,7 @@ Enum explicit code
 JPA AttributeConverter
 ```
 
-Enum 映射发生变化时，必须同步更新：
+When an Enum mapping changes, update all of these together:
 
 ``` text
 Java Enum
@@ -2597,18 +2574,17 @@ SQL COMMENT
 PROJECT_SPEC.md
 ```
 
-避免出现数据库中只有
-`category = 2`，但后续开发人员无法理解其业务含义的情况。
+Avoid the situation where the database only has `category = 2` and later developers cannot understand its business meaning.
 
 ## 40.10 Database Migration
 
-数据库 Schema 必须可版本化、可重复创建。
+The database schema must be versioned and reproducible.
 
-不要依赖开发人员手工在本地修改数据库。
+Do not rely on developers changing the database by hand on their own machines.
 
-数据库结构变化必须通过版本化 migration 或明确的 schema scripts 管理。
+Changes to the database structure must be managed through versioned migrations or clear schema scripts.
 
-后续选择 Flyway 等 migration 工具时，应保持：
+When a migration tool such as Flyway is chosen later, keep the versions in order so that changes to the database structure can be traced:
 
 ``` text
 V1
@@ -2617,14 +2593,12 @@ V3
 ...
 ```
 
-能够追踪数据库结构变化。
 
-## 40.11 前端工程结构
+## 40.11 Frontend Project Structure
 
-React 前端也必须采用模块化、可维护的工程结构，而不是把业务全部写入
-`App.jsx` 或少数大型组件。
+The React frontend must also use a modular, maintainable structure, instead of putting all the business into `App.jsx` or a few large components.
 
-推荐：
+Recommended:
 
 ``` text
 src/
@@ -2641,46 +2615,45 @@ src/
 └── assets/
 ```
 
-职责建议：
+Suggested responsibilities:
 
 ``` text
 app/
-→ 应用级配置和初始化
+→ Application-level configuration and initialisation
 
 pages/
-→ 页面级组件
+→ Page-level components
 
 components/
-→ 可复用 UI 组件
+→ Reusable UI components
 
 features/
-→ 按业务功能组织代码
+→ Code organised by business feature
 
 services/
 → API / HTTP communication
 
 hooks/
-→ 可复用 React hooks
+→ Reusable React hooks
 
 context/
-→ 必要的全局状态，例如 Authentication
+→ Necessary global state, such as Authentication
 
 routes/
-→ 路由和访问控制
+→ Routing and access control
 
 types/
-→ 共享数据类型
+→ Shared data types
 
 utils/
-→ 无业务状态的通用工具
+→ General utilities without business state
 ```
 
-页面组件主要负责组合功能，不应该包含大量底层
-HTTP、数据转换和复杂业务逻辑。
+Page components mainly combine features and should not contain a lot of low-level HTTP, data conversion or complex business logic.
 
-## 40.12 前端 API Layer
+## 40.12 Frontend API Layer
 
-禁止在大量 React Components 中散落：
+Do not scatter these across many React Components:
 
 ``` text
 fetch(...)
@@ -2688,9 +2661,9 @@ axios.get(...)
 axios.post(...)
 ```
 
-HTTP 通信必须集中到统一 API / Service Layer。
+HTTP communication must be centralised in one API / Service Layer.
 
-例如：
+For example:
 
 ``` text
 services/
@@ -2700,7 +2673,7 @@ services/
 └── httpClient
 ```
 
-统一处理：
+Handled in one place:
 
 ``` text
 Base URL
@@ -2710,12 +2683,11 @@ Timeout
 Response handling
 ```
 
-这样未来 API 地址变化、加入 Kubernetes Ingress 或修改 Authentication
-方式时，不需要修改大量组件。
+Then, when the API address changes, a Kubernetes Ingress is added or the Authentication method changes, many components do not need to be changed.
 
-## 40.13 前端状态处理
+## 40.13 Frontend State Handling
 
-每个数据驱动页面都应明确处理：
+Every data-driven page should explicitly handle:
 
 ``` text
 loading
@@ -2724,25 +2696,25 @@ empty
 error
 ```
 
-不能只考虑成功情况。
+Do not only think about the success case.
 
-例如 Dashboard 四个 Widget 应独立处理自己的状态。
+For example, each of the four Dashboard widgets should handle its own state.
 
-一个 Widget 请求失败：
+When one widget's request fails:
 
 ``` text
 Trending Roles failed
 ```
 
-不应该导致：
+This must not cause:
 
 ``` text
 entire Dashboard failed
 ```
 
-## 40.14 前端组件设计
+## 40.14 Frontend Component Design
 
-组件应：
+Components should be:
 
 ``` text
 single-purpose
@@ -2751,21 +2723,21 @@ reusable where appropriate
 easy to understand
 ```
 
-避免：
+Avoid:
 
 ``` text
 1000-line App.jsx
-巨大页面组件
-重复 UI
-重复 API logic
-重复 authorization logic
+huge page components
+duplicated UI
+duplicated API logic
+duplicated authorization logic
 ```
 
-但也不要为了"组件化"把一个简单页面拆成大量没有意义的小组件。
+But do not split a simple page into many meaningless small components just for the sake of "componentisation".
 
 ## 40.15 Authentication / Authorization
 
-前端可以根据用户角色控制 UI：
+The frontend can control the UI according to the user role:
 
 ``` text
 USER
@@ -2775,9 +2747,9 @@ ADMIN
 → show Add/Edit Job buttons
 ```
 
-但前端权限判断**绝不能作为真正的安全边界**。
+But the frontend permission check **must never be treated as the real security boundary**.
 
-后端必须再次验证：
+The backend must verify again:
 
 ``` text
 JWT
@@ -2785,7 +2757,7 @@ Role
 Endpoint permission
 ```
 
-即使普通用户手工构造 ADMIN API 请求，后端也必须返回：
+Even if a normal user builds an ADMIN API request by hand, the backend must return:
 
 ``` text
 403 Forbidden
@@ -2793,7 +2765,7 @@ Endpoint permission
 
 ## 40.16 Security
 
-项目至少遵循：
+The project follows at least:
 
 ``` text
 password hashing
@@ -2805,11 +2777,11 @@ no committed secrets
 safe error responses
 ```
 
-不要自行实现密码加密算法。
+Do not implement your own password hashing algorithm.
 
-使用成熟框架提供的能力，例如 BCrypt。
+Use the features of a mature framework, such as BCrypt.
 
-不要在错误响应中暴露：
+Do not expose these in error responses:
 
 ``` text
 SQL statement
@@ -2821,9 +2793,9 @@ internal implementation detail
 
 ## 40.17 Testing
 
-架构必须允许核心业务被独立测试。
+The architecture must allow the core business to be tested independently.
 
-测试重点包括：
+The main areas to test include:
 
 ``` text
 business service logic
@@ -2835,7 +2807,7 @@ REST endpoints
 inter-service integration
 ```
 
-尤其需要覆盖：
+In particular, cover:
 
 ``` text
 USER cannot access ADMIN operation
@@ -2849,13 +2821,13 @@ Redis fallback
 batch job lookup
 ```
 
-测试目标是验证有意义的业务行为，而不是单纯追求测试数量。
+The goal of testing is to check meaningful business behaviour, not to chase the number of tests.
 
 ## 40.18 Code Quality
 
-代码必须使用有业务意义的命名。
+Code must use names with business meaning.
 
-避免：
+Avoid:
 
 ``` text
 magic numbers
@@ -2868,9 +2840,9 @@ very large methods
 unnecessary abstraction
 ```
 
-共享业务概念应该拥有明确的定义位置。
+Shared business concepts should have one clear place where they are defined.
 
-例如：
+For example:
 
 ``` text
 UserRole
@@ -2880,17 +2852,17 @@ EmploymentType
 CacheKeys
 ```
 
-不能在不同模块中重复写：
+Do not repeat this in different modules:
 
 ``` text
 if (role == 1)
 ```
 
-而应该通过 Enum / domain semantics 表达。
+Express it through an Enum / domain semantics instead.
 
-## 40.19 注释与可维护性
+## 40.19 Comments and Maintainability
 
-注释的目标是帮助未来维护者理解：
+The goal of comments is to help future maintainers understand:
 
 ``` text
 WHY
@@ -2901,14 +2873,14 @@ constraint
 trade-off
 ```
 
-不要写没有信息量的注释，例如：
+Do not write comments without information, for example:
 
 ``` java
 // Get user
 getUser();
 ```
 
-但以下内容必须明确记录：
+But the following must be documented clearly:
 
 ``` text
 integer enum mapping
@@ -2919,18 +2891,15 @@ service boundary decision
 important workaround
 ```
 
-项目应达到这样的目标：
+The project should reach this goal:
 
-> 一个没有参与最初开发的队友，在阅读项目结构、代码、数据库 Schema 和
-> PROJECT_SPEC
-> 后，能够理解主要业务含义和设计原因，而不需要猜测数字、字段或隐含约定。
+> A teammate who was not part of the original development can understand the main business meaning and the design reasons after reading the project structure, code, database schema and PROJECT_SPEC, without guessing numbers, fields or hidden conventions.
 
-## 40.20 Observability 与后续 Kubernetes 准备
+## 40.20 Observability and Preparation for Kubernetes
 
-虽然当前阶段暂不实现 Kubernetes，但业务代码必须为未来容器化和 Kubernetes
-部署做好准备。
+Although Kubernetes is not implemented in the current stage, the business code must be ready for future containerisation and Kubernetes deployment.
 
-后端应提供适合后续：
+The backend should provide Health Endpoints that can later be used for:
 
 ``` text
 liveness
@@ -2938,15 +2907,14 @@ readiness
 monitoring
 ```
 
-使用的 Health Endpoint。
 
-服务不能依赖本地文件系统保存核心业务状态。
+Services must not keep core business state on the local file system.
 
-应用实例应尽量保持 Stateless。
+Application instances should be Stateless as far as possible.
 
-配置必须能够通过环境变量注入。
+Configuration must be injectable through environment variables.
 
-业务代码不得依赖：
+The business code must not depend on:
 
 ``` text
 specific GKE node
@@ -2955,13 +2923,13 @@ specific Cloud SQL implementation
 specific Kubernetes API
 ```
 
-基础设施改变不应该迫使我们重写业务层。
+Infrastructure changes should not force us to rewrite the business layer.
 
 ## 40.21 Dependency Management
 
-可以使用成熟、稳定、维护活跃的 Library / Framework 来解决明确问题。
+Mature, stable and actively maintained libraries / frameworks can be used to solve clear problems.
 
-例如不应该自行实现：
+For example, do not implement these yourself:
 
 ``` text
 password hashing
@@ -2970,7 +2938,7 @@ connection pooling
 JWT cryptography primitives
 ```
 
-但禁止为了让项目"看起来高级"而增加：
+But do not add these just to make the project "look advanced":
 
 ``` text
 Kafka
@@ -2979,16 +2947,16 @@ Elasticsearch
 Service Mesh
 Spring Cloud Gateway
 Config Server
-复杂 DDD Framework
+complex DDD frameworks
 ```
 
-除非后续业务或基础设施设计明确需要。
+Unless later business or infrastructure design clearly needs them.
 
-每个重要 Dependency 都必须有明确用途。
+Every important dependency must have a clear purpose.
 
-## 40.22 工业级 ≠ 过度设计
+## 40.22 Industrial-Grade ≠ Over-Engineering
 
-本项目的工程决策优先级为：
+The priority of engineering decisions in this project is:
 
 ``` text
 Correctness
@@ -3004,44 +2972,44 @@ Extensibility
 Operational Reliability
 ```
 
-而不是：
+Not:
 
 ``` text
 minimum code
 ```
 
-也不是：
+And not:
 
 ``` text
 maximum technology count
 ```
 
-本项目中的"工业级"定义为：
+In this project, "industrial-grade" is defined as:
 
-> 在与项目规模相匹配的前提下，采用专业软件工程中成熟的架构组织、代码规范、测试、安全、配置、日志、数据库和可维护性实践。
+> Using mature professional software engineering practices for architecture, coding conventions, testing, security, configuration, logging, databases and maintainability, at a level that matches the size of the project.
 
-Codex 不得因为本要求而擅自扩大系统边界或增加不必要的基础设施。
+Codex must not use this requirement as a reason to enlarge the system boundary or add unnecessary infrastructure.
 
 ------------------------------------------------------------------------
 
-# 41. Codex 对本规范的执行要求
+# 41. How Codex Must Apply This Specification
 
-在修改或生成代码前，Codex 必须先完整阅读本文件。
+Codex must read this whole file before changing or generating any code.
 
-本文件是当前阶段的业务和工程架构基准。
+This file is the baseline for the business and engineering architecture of the current stage.
 
-如果现有代码与本文冲突，Codex 应：
+If existing code conflicts with this document, Codex should:
 
 ``` text
-1. 明确指出冲突
-2. 解释影响
-3. 提出修改方案
-4. 再进行实现
+1. Point out the conflict clearly
+2. Explain the impact
+3. Propose a change
+4. Then implement it
 ```
 
-不要静默改变已经冻结的业务设计。
+Do not silently change the frozen business design.
 
-如果 Codex 认为某个设计存在明显技术问题，应先说明：
+If Codex thinks a design has an obvious technical problem, it should first explain:
 
 ``` text
 current specification
@@ -3050,11 +3018,11 @@ recommended change
 trade-off
 ```
 
-再等待确认或按照明确指令修改。
+Then wait for confirmation, or follow a clear instruction to change it.
 
-不得自行新增业务、数据库表、微服务或基础设施组件。
+Do not add business features, database tables, microservices or infrastructure components on your own.
 
-工程实现必须同时满足：
+The engineering implementation must satisfy all of these at the same time:
 
 ``` text
 Business correctness

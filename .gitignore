@@ -19,3 +19,4 @@ __pycache__/
 *.iml
 .vscode/
 .DS_Store
+.ipynb_checkpoints/
